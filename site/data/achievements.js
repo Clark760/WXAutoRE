@@ -15,16 +15,16 @@ window.WXAUTO_DATA = {
   },
 
   stats: [
-    { label: "里程碑完成", value: 0, suffix: " / 5" },
+    { label: "里程碑完成", value: 2, suffix: " / 5" },
     { label: "50v200 逻辑帧", value: 1.49, decimals: 2, suffix: " ms", note: "旧项目 49.6ms · 目标 ≤4ms" },
-    { label: "自动化测试", value: 28, suffix: " 个" },
+    { label: "自动化测试", value: 35, suffix: " 个" },
     { label: "已定决策", value: 29, suffix: " 条" },
   ],
 
   milestones: [
     { id: "M0", name: "战斗核心", goal: "坐标、地图、数组化战斗、距离场、敌我 AI、城门、压测", status: "done" },
-    { id: "M1", name: "数据与 Mod", goal: "类型化数据、Mod 加载与校验、注册表", status: "doing" },
-    { id: "M2", name: "功法与 Buff", goal: "触发器、选择器、效果、状态媒介与连携", status: "todo" },
+    { id: "M1", name: "数据与 Mod", goal: "类型化数据、Mod 加载与校验、注册表", status: "done" },
+    { id: "M2", name: "功法与 Buff", goal: "触发器、选择器、效果、状态媒介与连携", status: "doing" },
     { id: "M3", name: "局内循环", goal: "卡池、商店、布阵、六关与参考解", status: "todo" },
     { id: "M4", name: "操作与可读性", goal: "框选分组、驻守追击、战报与画中画", status: "todo" },
   ],
@@ -49,7 +49,7 @@ window.WXAUTO_DATA = {
       glyph: "乱",
       old: "周期触发只看时间和蓝量，满血也回血、没敌人也放",
       target: "场景测试无效施放 = 0 · 50v200 无效施放率 ≤1%",
-      now: "M2 实现",
+      now: "M2 进行中",
     },
   ],
 
@@ -130,6 +130,27 @@ window.WXAUTO_DATA = {
       ],
       links: [
         { text: "设计文档 v0.5", href: REPO + "/blob/main/doc/02-最小可玩设计.md" },
+        { text: "提交 e75d432", href: REPO + "/commit/e75d432" },
+      ],
+    },
+    {
+      date: "2026-12-21",
+      tag: "M1 · 数据与 Mod",
+      title: "代码里不写一个数：全部数据进 Mod，坏 Mod 只伤自己",
+      summary: "单位、地图、关卡、阵容、压测场景和公式常数全部搬进 mods/base。玩家 Mod 可以整条覆盖、追加新数据、按字段改公式；写错了只禁用它自己，报错精确到哪个文件第几条的哪个字段。",
+      highlights: [
+        "注册表是唯一的事实来源：一处声明字段的类型、默认值、取值范围和说明，加载校验和 Mod 数据格式文档都按它生成，一键检查会核对文档是最新的",
+        "拼错字段名不再被悄悄忽略：stats.hpp 会报「未知字段，是不是想写 hp？」",
+        "本体有错进不了游戏并列出全部错误；玩家 Mod 有错、依赖缺失、id 重复，只禁用它自己",
+        "Mod 本身没错、却把本体地图改小导致关卡放不下，也能查出来并禁用它，本体照常",
+        "迁移前后 B1～B4 四个压测的状态哈希完全一致，数据搬家零误差",
+        "新增 7 个 Mod 加载测试，覆盖 18 种出错情况，共 35 个测试",
+      ],
+      links: [
+        { text: "Mod 数据格式", href: REPO + "/blob/main/doc/mod数据格式.md" },
+        { text: "本体数据", href: REPO + "/tree/main/mods/base" },
+        { text: "设计文档 v0.6", href: REPO + "/blob/main/doc/02-最小可玩设计.md" },
+        { text: "提交 e9dfaf4", href: REPO + "/commit/e9dfaf4" },
       ],
     },
   ],
