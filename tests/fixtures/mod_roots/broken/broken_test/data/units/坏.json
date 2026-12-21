@@ -1,0 +1,54 @@
+[
+  {
+    "id": "disciple_bad_a",
+    "name": "甲",
+    "kind": "disciple",
+    "glyph": "甲",
+    "color": "#ffffff",
+    "stats": {
+      "hp": 100,
+      "atk": 10,
+      "def": 5,
+      "idr": 5,
+      "attack_interval": 1.0,
+      "range": 1,
+      "move_interval": 0.5,
+      "hpp": 3
+    }
+  },
+  {
+    "id": "disciple_bad_b",
+    "kind": "disciple",
+    "glyph": "乙",
+    "color": "#ffffff",
+    "stats": {
+      "hp": 100,
+      "atk": 10,
+      "def": 5,
+      "idr": 5,
+      "attack_interval": 1.0,
+      "range": 1,
+      "move_interval": 0.5
+    }
+  },
+  {
+    "id": "disciple_bad_c",
+    "name": "丙",
+    "kind": "disciple",
+    "glyph": "丙丙",
+    "color": "blue",
+    "stats": {
+      "hp": 100,
+      "atk": 10,
+      "def": 5,
+      "idr": 5,
+      "attack_interval": 1.0,
+      "range": 1.5,
+      "move_interval": 0.5
+    }
+  },
+  {
+    "id": "Bad-ID",
+    "name": "丁"
+  }
+]

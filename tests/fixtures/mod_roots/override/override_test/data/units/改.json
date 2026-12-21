@@ -1,0 +1,34 @@
+[
+  {
+    "id": "disciple_shaolin_wuseng",
+    "name": "少林武僧（加强）",
+    "kind": "disciple",
+    "glyph": "少",
+    "color": "#c8a040",
+    "stats": {
+      "hp": 2000,
+      "atk": 55,
+      "def": 5,
+      "idr": 5,
+      "attack_interval": 1.0,
+      "range": 1,
+      "move_interval": 0.5
+    }
+  },
+  {
+    "id": "enemy_test_raider",
+    "name": "测试流寇",
+    "kind": "enemy",
+    "glyph": "寇",
+    "color": "#553322",
+    "stats": {
+      "hp": 100,
+      "atk": 10,
+      "def": 5,
+      "idr": 5,
+      "attack_interval": 1.0,
+      "range": 1,
+      "move_interval": 0.5
+    }
+  }
+]

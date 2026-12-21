@@ -1,0 +1,18 @@
+[
+  {
+    "id": "stage_test_new",
+    "name": "新关",
+    "map": "map_bench_open",
+    "enemies": [
+      {
+        "unit": "enemy_test_raider",
+        "count": 5
+      },
+      {
+        "unit": "enemy_bandit",
+        "count": 3,
+        "area": 0
+      }
+    ]
+  }
+]

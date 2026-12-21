@@ -1,0 +1,56 @@
+[
+  {
+    "id": "lineup_bench_20",
+    "name": "压测 20 人",
+    "units": [
+      {
+        "unit": "disciple_shaolin_wuseng",
+        "count": 8
+      },
+      {
+        "unit": "disciple_wudang_jiantong",
+        "count": 6
+      },
+      {
+        "unit": "disciple_tangmen_dizi",
+        "count": 6
+      }
+    ]
+  },
+  {
+    "id": "lineup_bench_50",
+    "name": "压测 50 人",
+    "units": [
+      {
+        "unit": "disciple_shaolin_wuseng",
+        "count": 18
+      },
+      {
+        "unit": "disciple_wudang_jiantong",
+        "count": 14
+      },
+      {
+        "unit": "disciple_tangmen_dizi",
+        "count": 18
+      }
+    ]
+  },
+  {
+    "id": "lineup_bench_60",
+    "name": "压测 60 人",
+    "units": [
+      {
+        "unit": "disciple_shaolin_wuseng",
+        "count": 22
+      },
+      {
+        "unit": "disciple_wudang_jiantong",
+        "count": 18
+      },
+      {
+        "unit": "disciple_tangmen_dizi",
+        "count": 20
+      }
+    ]
+  }
+]

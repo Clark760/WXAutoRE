@@ -1,0 +1,9 @@
+{
+  "id": "override_test",
+  "name": "覆盖测试",
+  "version": "1.2.3",
+  "load_order": 10,
+  "depends": [
+    "base"
+  ]
+}

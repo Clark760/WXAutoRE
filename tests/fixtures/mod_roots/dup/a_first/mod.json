@@ -1,0 +1,5 @@
+{
+  "id": "dup_test",
+  "name": "先加载",
+  "load_order": 10
+}

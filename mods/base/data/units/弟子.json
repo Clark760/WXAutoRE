@@ -1,0 +1,65 @@
+[
+  {
+    "id": "disciple_shaolin_wuseng",
+    "name": "少林武僧",
+    "kind": "disciple",
+    "glyph": "少",
+    "color": "#c8a040",
+    "tags": [
+      "sect_shaolin"
+    ],
+    "stats": {
+      "hp": 1500,
+      "atk": 55,
+      "iat": 20,
+      "def": 95,
+      "idr": 60,
+      "attack_interval": 1,
+      "range": 1,
+      "move_interval": 0.45,
+      "crit": 0.05
+    }
+  },
+  {
+    "id": "disciple_wudang_jiantong",
+    "name": "武当剑童",
+    "kind": "disciple",
+    "glyph": "武",
+    "color": "#3a8f84",
+    "tags": [
+      "sect_wudang"
+    ],
+    "stats": {
+      "hp": 900,
+      "atk": 30,
+      "iat": 85,
+      "def": 45,
+      "idr": 70,
+      "attack_interval": 0.8,
+      "range": 1,
+      "move_interval": 0.4,
+      "crit": 0.15
+    }
+  },
+  {
+    "id": "disciple_tangmen_dizi",
+    "name": "唐门弟子",
+    "kind": "disciple",
+    "glyph": "唐",
+    "color": "#7a55a8",
+    "tags": [
+      "sect_tangmen"
+    ],
+    "stats": {
+      "hp": 600,
+      "atk": 72,
+      "iat": 20,
+      "def": 30,
+      "idr": 40,
+      "attack_interval": 1.1,
+      "range": 4,
+      "move_interval": 0.5,
+      "crit": 0.15
+    }
+  }
+]

@@ -1,0 +1,25 @@
+[
+  {
+    "id": "stage_bad",
+    "name": "坏关",
+    "map": "map_bench_open",
+    "enemies": [
+      {
+        "unit": "no_such_unit",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "id": "stage_bad_area",
+    "name": "坏区域",
+    "map": "map_bench_open",
+    "enemies": [
+      {
+        "unit": "enemy_bandit",
+        "count": 5,
+        "area": 3
+      }
+    ]
+  }
+]

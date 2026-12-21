@@ -1,0 +1,7 @@
+{
+  "id": "needs_missing",
+  "name": "缺依赖",
+  "depends": [
+    "not_here"
+  ]
+}

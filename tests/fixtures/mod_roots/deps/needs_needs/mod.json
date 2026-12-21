@@ -1,0 +1,8 @@
+{
+  "id": "needs_needs",
+  "name": "依赖缺依赖的",
+  "load_order": 200,
+  "depends": [
+    "needs_missing"
+  ]
+}

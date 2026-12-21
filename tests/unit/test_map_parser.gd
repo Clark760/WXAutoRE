@@ -3,8 +3,12 @@ extends TestCase
 ## 字符画地图解析与检查（设计文档 6.1）。
 
 
+func _rows(map_id: String) -> PackedStringArray:
+	return ModLoader.default_data().map_def(map_id).rows
+
+
 func test_parse_b1_counts() -> void:
-	var r := MapParser.parse(DevScenarios.map_b1())
+	var r := MapParser.parse(_rows("map_bench_open"))
 	check(r.ok(), "B1 地图应当解析成功：%s" % "；".join(r.errors))
 	if not r.ok():
 		return
@@ -15,7 +19,7 @@ func test_parse_b1_counts() -> void:
 
 
 func test_areas_sorted_left_to_right() -> void:
-	var r := MapParser.parse(DevScenarios.map_b2())
+	var r := MapParser.parse(_rows("map_three_lanes"))
 	check(r.ok(), "B2 地图应当解析成功")
 	if not r.ok():
 		return
@@ -59,7 +63,7 @@ func test_spawn_must_reach_gate() -> void:
 
 
 func test_capacity() -> void:
-	var r := MapParser.parse(DevScenarios.map_b1())
+	var r := MapParser.parse(_rows("map_bench_open"))
 	var errors := MapParser.check_capacity(r.map, 121, 10)
 	check_contains(errors, "放不下 121 个敌人", "出生区容量")
 	errors = MapParser.check_capacity(r.map, 10, 121)
@@ -68,7 +72,7 @@ func test_capacity() -> void:
 
 
 func test_walk_masks() -> void:
-	var r := MapParser.parse(DevScenarios.map_b1())
+	var r := MapParser.parse(_rows("map_bench_open"))
 	var map: BattleMap = r.map
 	for g in map.gate_cells:
 		check_eq(map.walk_ally[g], 0, "我方不能站城门格")

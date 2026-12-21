@@ -1,9 +1,10 @@
 extends Node2D
 
-## M0 演示场景：跑 B1～B4 压测场景并实时显示。
-## 按键：1～4 切场景 · 空格暂停 · Q/E 倍速 · F3 调试叠加 · R 重开 · WASD/方向键/中键拖动平移 · 滚轮缩放
+## 演示场景：加载本体和玩家 Mod，跑数据里的调试场景（B1～B4）并实时显示。
+## 本体数据有错时不进战斗，只把全部错误列在屏幕上（设计文档 8.2 的报错策略）。
+## 按键：数字键切场景 · 空格暂停 · Q/E 倍速 · F3 调试叠加 · R 重开 · WASD/方向键/中键拖动平移 · 滚轮缩放
 ## 命令行（godot 参数后加 --）：
-##   --scenario=B2          开局场景
+##   --scenario=B2          开局场景（名称或 id）
 ##   --bench                窗口压测：记录帧耗时，战斗结束或 90 秒后打印结果并退出
 ##   --screenshot=路径 --shot-at=秒   运行到指定秒数（真实时间）截图并保存
 ##   --overlay              开局就打开调试叠加
@@ -14,8 +15,10 @@ const MAX_SUBSTEPS: int = 3
 const SPEEDS: Array[float] = [1.0, 2.0, 4.0]
 const BENCH_SECONDS: float = 90.0
 
+var data: GameData
 var sim: BattleSim
-var scenario: String = "B2"
+var scenario: ScenarioDef
+var scenario_key: String = "B2"
 var speed_index: int = 0
 var paused: bool = false
 var acc: float = 0.0
@@ -46,7 +49,7 @@ var _switch_at: float = -1.0
 func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--scenario="):
-			scenario = arg.substr(11)
+			scenario_key = arg.substr(11)
 		elif arg == "--bench":
 			_bench = true
 		elif arg.begins_with("--screenshot="):
@@ -76,21 +79,52 @@ func _ready() -> void:
 	hud.add_theme_constant_override("outline_size", 6)
 	layer.add_child(hud)
 	help = Label.new()
-	help.text = "1～4 切场景 · 空格暂停 · Q/E 倍速 · F3 调试叠加 · R 重开 · WASD/中键平移 · 滚轮缩放"
 	help.add_theme_color_override("font_color", Color("cbbf9f"))
 	help.add_theme_color_override("font_outline_color", Color("1a1714"))
 	help.add_theme_constant_override("outline_size", 6)
 	layer.add_child(help)
 	get_viewport().size_changed.connect(_layout_help)
+
+	data = ModLoader.load_game_data()
+	for line in data.problem_lines():
+		print(line)
+	if data.fatal:
+		_show_fatal(layer)
+		return
+	var keys: PackedStringArray = PackedStringArray()
+	for k in data.scenarios_sorted().size():
+		keys.append("%d=%s" % [k + 1, data.scenarios_sorted()[k].name])
+	help.text = "数字键切场景（%s）· 空格暂停 · Q/E 倍速 · F3 调试叠加 · R 重开 · WASD/中键平移 · 滚轮缩放\n%s" % [
+		" ".join(keys), _mods_line()]
 	_layout_help()
 
-	_load(scenario)
+	_load(scenario_key)
 	view.overlay = _start_overlay
 
 
-func _load(name: String) -> void:
-	scenario = name
-	sim = DevScenarios.build(name, 1)
+## 本体数据有错：不进战斗，把错误列出来
+func _show_fatal(layer: CanvasLayer) -> void:
+	set_process(false)
+	hud.text = "本体数据有错，无法开始游戏。共 %d 处：\n\n%s" % [
+		data.problems.size(), "\n".join(data.problem_lines().slice(0, 40))]
+	hud.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hud.size = Vector2(get_viewport_rect().size.x - 28, 0)
+	help.text = ""
+
+
+## 已加载的 Mod，以及被禁用的 Mod 和原因
+func _mods_line() -> String:
+	var parts := PackedStringArray()
+	for m in data.mods:
+		var label: String = "%s %s" % [m.display_name(), m.manifest.version if m.manifest != null else ""]
+		parts.append(label.strip_edges() if m.enabled else "%s（%s）" % [label.strip_edges(), m.status])
+	return "Mod：" + " · ".join(parts)
+
+
+func _load(key: String) -> void:
+	var found: ScenarioDef = ScenarioBuilder.find(data, key)
+	scenario = found if found != null else data.scenarios_sorted()[0]
+	sim = ScenarioBuilder.build(data, scenario)
 	if _bench:
 		sim.end_on_breach = false
 		_bench_metrics = BattleMetrics.new()
@@ -113,7 +147,7 @@ func _fit_camera() -> void:
 
 
 func _layout_help() -> void:
-	help.position = Vector2(14, get_viewport_rect().size.y - 32)
+	help.position = Vector2(14, get_viewport_rect().size.y - 56)
 
 
 func _process(delta: float) -> void:
@@ -149,7 +183,7 @@ func _process(delta: float) -> void:
 		_shot_done = true
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(_screenshot_path)
-		print("已截图：%s（%s，战斗时间 %.1f 秒）" % [_screenshot_path, scenario, sim.time])
+		print("已截图：%s（%s，战斗时间 %.1f 秒）" % [_screenshot_path, scenario.name, sim.time])
 		if not _bench:
 			get_tree().quit()
 
@@ -171,7 +205,7 @@ func _update_hud() -> void:
 		BattleSim.Outcome.LOSS_DEADLOCK:
 			result = " · 死锁"
 	hud.text = "%s %s%s\n战斗 %.1f 秒 · ×%d%s · 我方 %d · 敌方 %d · 城门被踏 %d\n逻辑帧 最近 100 帧：均值 %.2fms · 最大 %.2fms · FPS %d%s" % [
-		scenario, DevScenarios.DESCRIPTIONS.get(scenario, ""), result,
+		scenario.name, scenario.description, result,
 		sim.time, int(SPEEDS[speed_index]), " · 暂停" if paused else "",
 		st.alive_count[BattleState.TEAM_ALLY], st.alive_count[BattleState.TEAM_ENEMY], sim.breach_count,
 		avg, mx, Engine.get_frames_per_second(), " · 调试叠加" if view.overlay else ""]
@@ -193,8 +227,11 @@ func _move_camera(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
-			KEY_1, KEY_2, KEY_3, KEY_4:
-				_load(DevScenarios.NAMES[event.keycode - KEY_1])
+			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9:
+				var list: Array = data.scenarios_sorted()
+				var index: int = event.keycode - KEY_1
+				if index < list.size():
+					_load(list[index].id)
 			KEY_SPACE:
 				paused = not paused
 			KEY_Q:
@@ -204,7 +241,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_F3:
 				view.overlay = not view.overlay
 			KEY_R:
-				_load(scenario)
+				_load(scenario.id)
 	elif event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
 			camera.zoom *= 1.1
@@ -231,7 +268,7 @@ func _finish_bench() -> void:
 		# 开战 2 秒以后：排除启动时加载和生成字形图集的那几帧
 		if _bench_frame_tick[k] >= 20:
 			steady_max = maxf(steady_max, _bench_frames[k])
-	print("=== 窗口压测 %s ===" % scenario)
+	print("=== 窗口压测 %s ===" % scenario.name)
 	print("帧数 %d · 帧间隔 p95 %.2fms · 最大 %.2fms（开战 2 秒后最大 %.2fms）· 接敌前后 5 秒最大 %.2fms（接敌帧 %d）" % [
 		n, p95, sorted[n - 1], steady_max, window_max, contact])
 	var ok: bool = p95 <= 16.7 + 0.5 and window_max <= 33.0

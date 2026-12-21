@@ -1,0 +1,18 @@
+[
+  {
+    "id": "disciple_bad_a",
+    "name": "甲二",
+    "kind": "disciple",
+    "glyph": "甲",
+    "color": "#ffffff",
+    "stats": {
+      "hp": 100,
+      "atk": 10,
+      "def": 5,
+      "idr": 5,
+      "attack_interval": 1.0,
+      "range": 1,
+      "move_interval": 0.5
+    }
+  }
+]

@@ -1,0 +1,91 @@
+[
+  {
+    "id": "enemy_bandit",
+    "name": "山贼",
+    "kind": "enemy",
+    "glyph": "贼",
+    "color": "#6b5844",
+    "stats": {
+      "hp": 320,
+      "atk": 34,
+      "def": 20,
+      "idr": 15,
+      "attack_interval": 1.2,
+      "range": 1,
+      "move_interval": 0.55,
+      "crit": 0.05
+    }
+  },
+  {
+    "id": "enemy_archer",
+    "name": "弓手",
+    "kind": "enemy",
+    "glyph": "弓",
+    "color": "#8a6d3b",
+    "stats": {
+      "hp": 240,
+      "atk": 30,
+      "def": 12,
+      "idr": 12,
+      "attack_interval": 1.5,
+      "range": 4,
+      "move_interval": 0.6,
+      "crit": 0.05
+    }
+  },
+  {
+    "id": "enemy_bandit_scout",
+    "name": "山贼探子",
+    "kind": "enemy",
+    "glyph": "探",
+    "color": "#b5452f",
+    "suicider": true,
+    "stats": {
+      "hp": 300,
+      "atk": 30,
+      "def": 15,
+      "idr": 15,
+      "attack_interval": 1,
+      "range": 1,
+      "move_interval": 0.32,
+      "crit": 0.05,
+      "alert_radius": 0
+    }
+  },
+  {
+    "id": "enemy_cultist",
+    "name": "魔教教众",
+    "kind": "enemy",
+    "glyph": "教",
+    "color": "#7d2a2a",
+    "stats": {
+      "hp": 380,
+      "atk": 40,
+      "def": 28,
+      "idr": 20,
+      "attack_interval": 1.1,
+      "range": 1,
+      "move_interval": 0.5,
+      "crit": 0.05
+    }
+  },
+  {
+    "id": "enemy_cult_deathsworn",
+    "name": "魔教死士",
+    "kind": "enemy",
+    "glyph": "死",
+    "color": "#c0392b",
+    "suicider": true,
+    "stats": {
+      "hp": 520,
+      "atk": 42,
+      "def": 30,
+      "idr": 25,
+      "attack_interval": 1,
+      "range": 1,
+      "move_interval": 0.32,
+      "crit": 0.05,
+      "alert_radius": 0
+    }
+  }
+]

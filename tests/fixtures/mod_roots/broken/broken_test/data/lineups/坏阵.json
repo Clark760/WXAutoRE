@@ -1,0 +1,12 @@
+[
+  {
+    "id": "lineup_bad",
+    "name": "坏阵",
+    "units": [
+      {
+        "unit": "enemy_bandit",
+        "count": 1
+      }
+    ]
+  }
+]

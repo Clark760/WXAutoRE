@@ -35,6 +35,12 @@ var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 ## 压测时挂上，平时为空。
 var metrics: BattleMetrics = null
 
+## 伤害公式常数（设计文档 6.6），来自 formulas.json；不传时用这里的默认值
+var damage_base: float = 100.0
+var damage_random_min: float = 0.95
+var damage_random_max: float = 1.05
+var crit_multiplier: float = 1.5
+
 var time: float = 0.0
 var tick_index: int = 0
 var outcome: int = Outcome.RUNNING
@@ -50,7 +56,12 @@ var _source_cost: PackedInt32Array = PackedInt32Array()
 var _started: bool = false
 
 
-func setup(p_map: BattleMap, capacity: int, seed_value: int) -> void:
+func setup(p_map: BattleMap, capacity: int, seed_value: int, formulas: FormulasDef = null) -> void:
+	if formulas != null:
+		damage_base = formulas.damage_base
+		damage_random_min = formulas.damage_random_min
+		damage_random_max = formulas.damage_random_max
+		crit_multiplier = formulas.crit_multiplier
 	map = p_map
 	st.setup(map, capacity)
 	rng.seed = seed_value
@@ -144,12 +155,13 @@ func move_unit(i: int, to: int) -> void:
 	st.move_cd[i] = st.move_interval[i]
 
 
-## 普攻：伤害 = 攻击 × 100 / (100 + 对应防御) × 随机(0.95～1.05)，暴击 ×1.5（设计文档 6.6）。
+## 普攻：伤害 = 攻击 × damage_base / (damage_base + 对应防御) × 随机(下限～上限)，暴击 × crit_multiplier（设计文档 6.6）。
 func attack(i: int, t: int) -> void:
 	var defense: float = st.def_ext[t] if st.damage_type[i] == BattleState.DAMAGE_EXTERNAL else st.def_int[t]
-	var dmg: float = st.offense[i] * 100.0 / (100.0 + defense) * rng.randf_range(0.95, 1.05)
+	var dmg: float = st.offense[i] * damage_base / (damage_base + defense) \
+			* rng.randf_range(damage_random_min, damage_random_max)
 	if rng.randf() < st.crit[i]:
-		dmg *= 1.5
+		dmg *= crit_multiplier
 	st.hp[t] -= dmg
 	st.attack_cd[i] = st.attack_interval[i]
 	st.hit_time[t] = time

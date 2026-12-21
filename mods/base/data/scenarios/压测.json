@@ -1,0 +1,34 @@
+[
+  {
+    "id": "bench_b1",
+    "name": "B1",
+    "description": "20v20 · 1 路开阔地 · 默认迎击",
+    "stage": "stage_bench_b1",
+    "lineup": "lineup_bench_20",
+    "seed": 1
+  },
+  {
+    "id": "bench_b2",
+    "name": "B2",
+    "description": "50v200 · 3 路 + 中央广场（终局地图）· 默认迎击",
+    "stage": "stage_bench_b2",
+    "lineup": "lineup_bench_50",
+    "seed": 1
+  },
+  {
+    "id": "bench_b3",
+    "name": "B3",
+    "description": "50v200 · 2 路 + 窄口 + 死士密集",
+    "stage": "stage_bench_b3",
+    "lineup": "lineup_bench_50",
+    "seed": 1
+  },
+  {
+    "id": "bench_b4",
+    "name": "B4",
+    "description": "60v240 · 300 单位极限（只记录）",
+    "stage": "stage_bench_b4",
+    "lineup": "lineup_bench_60",
+    "seed": 1
+  }
+]

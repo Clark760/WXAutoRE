@@ -2,7 +2,17 @@ extends TestCase
 
 ## 城门、敌我行为、确定性（设计文档 6.4、6.5、6.7、9.6）。
 
-var _defs: Dictionary = DevScenarios.unit_defs()
+## 测试里用的短名 → mods/base 里的单位 id
+const UNIT_IDS: Dictionary = {
+	"wuseng": "disciple_shaolin_wuseng",
+	"jiantong": "disciple_wudang_jiantong",
+	"tangmen": "disciple_tangmen_dizi",
+	"bandit": "enemy_bandit",
+	"archer": "enemy_archer",
+	"scout": "enemy_bandit_scout",
+}
+
+var _data: GameData = ModLoader.default_data()
 
 
 ## 15×12 开阔地：上面两行出生区，下面一行部署区，最下面中间 3 格城门。
@@ -21,7 +31,7 @@ func _sim(rows: PackedStringArray, capacity: int) -> BattleSim:
 	var parsed := MapParser.parse(rows)
 	check(parsed.ok(), "测试地图应当合法：%s" % "；".join(parsed.errors))
 	var sim := BattleSim.new()
-	sim.setup(parsed.map, capacity, 1)
+	sim.setup(parsed.map, capacity, 1, _data.formulas())
 	return sim
 
 
@@ -29,14 +39,11 @@ func _at(sim: BattleSim, col: int, row: int) -> int:
 	return row * sim.map.width + col
 
 
+## 复制一份 mods/base 里的单位再改数值，不影响原数据
 func _def(key: String, overrides: Dictionary = {}) -> UnitDef:
-	var src: UnitDef = _defs[key]
-	var d := UnitDef.make(src.id, src.name, src.glyph, src.color, {})
-	for p in ["hp", "atk", "iat", "def_ext", "def_int", "attack_interval", "attack_range",
-			"move_interval", "crit", "guard_radius", "alert_radius", "suicider"]:
-		d.set(p, src.get(p))
-	for key2 in overrides:
-		d.set(key2, overrides[key2])
+	var d: UnitDef = _data.unit(UNIT_IDS[key]).copy()
+	for prop in overrides:
+		d.set(prop, overrides[prop])
 	return d
 
 
@@ -260,13 +267,14 @@ func test_dead_unit_frees_its_cell() -> void:
 ## 同一个种子跑 3 次，结束时的状态哈希必须一致（设计文档 9.6）。
 func test_determinism_same_seed() -> void:
 	var hashes: Array[int] = []
+	var b1: ScenarioDef = ScenarioBuilder.find(_data, "B1")
 	for k in 3:
-		var sim: BattleSim = DevScenarios.build("B1", 42)
+		var sim: BattleSim = ScenarioBuilder.build(_data, b1, 42)
 		sim.start()
 		_run(sim, 3000)
 		hashes.append(sim.state_hash())
 	check(hashes[0] == hashes[1] and hashes[1] == hashes[2], "三次哈希一致：%s" % [hashes])
-	var other: BattleSim = DevScenarios.build("B1", 43)
+	var other: BattleSim = ScenarioBuilder.build(_data, b1, 43)
 	other.start()
 	_run(other, 3000)
 	check(other.state_hash() != hashes[0], "换种子结果应当不同")

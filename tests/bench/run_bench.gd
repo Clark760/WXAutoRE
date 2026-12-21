@@ -1,8 +1,10 @@
 extends SceneTree
 
-## 压测：headless 跑 B1～B4，输出逻辑帧耗时、闲置率、远程开火延迟等，并按设计文档 10.1 的阈值判定。
+## 压测：headless 跑 mods/base 里的调试场景（B1～B4），输出逻辑帧耗时、闲置率、远程开火延迟等，
+## 并按设计文档 10.1 的阈值判定。
 ## 用法：godot --headless --path . --script res://tests/bench/run_bench.gd -- B1 B2 [--seed=1]
-## 不带场景名时跑全部。任一有阈值的场景不达标，退出码为 1。
+## 场景可以写名称（B2）或 id（bench_b2）；不带场景时跑全部。不带 --seed 时用场景自己的种子。
+## 任一有阈值的场景不达标，退出码为 1。
 
 const MAX_SECONDS: float = 300.0
 
@@ -15,34 +17,44 @@ const THRESHOLDS: Dictionary = {
 
 
 func _initialize() -> void:
-	var names: Array[String] = []
-	var seed_value: int = 1
+	var data: GameData = ModLoader.default_data()
+	if data.fatal:
+		print("本体数据有错，不能压测：")
+		for line in data.problem_lines():
+			print("  " + line)
+		quit(1)
+		return
+
+	var keys: Array[String] = []
+	var seed_override: int = -1
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--seed="):
-			seed_value = int(arg.substr(7))
+			seed_override = int(arg.substr(7))
 		else:
-			names.append(arg)
-	if names.is_empty():
-		for n in DevScenarios.NAMES:
-			names.append(n)
+			keys.append(arg)
+	var scenarios: Array = []
+	if keys.is_empty():
+		scenarios = data.scenarios_sorted()
+	for key in keys:
+		var sc: ScenarioDef = ScenarioBuilder.find(data, key)
+		if sc == null:
+			print("找不到调试场景 %s" % key)
+			quit(1)
+			return
+		scenarios.append(sc)
 
 	var failed: bool = false
-	for name in names:
-		var report: Dictionary = run_one(name, seed_value)
-		if report.is_empty():
-			failed = true
-			continue
-		print_report(name, report)
-		if not check(name, report):
+	for sc in scenarios:
+		var report: Dictionary = run_one(data, sc, seed_override)
+		print_report(sc, report)
+		if not check(sc.name, report):
 			failed = true
 	print("压测结果：%s" % ("未通过" if failed else "通过"))
 	quit(1 if failed else 0)
 
 
-func run_one(name: String, seed_value: int) -> Dictionary:
-	var sim: BattleSim = DevScenarios.build(name, seed_value)
-	if sim == null:
-		return {}
+func run_one(data: GameData, scenario: ScenarioDef, seed_override: int) -> Dictionary:
+	var sim: BattleSim = ScenarioBuilder.build(data, scenario, seed_override)
 	sim.end_on_breach = false
 	var metrics := BattleMetrics.new()
 	sim.metrics = metrics
@@ -106,8 +118,8 @@ func run_one(name: String, seed_value: int) -> Dictionary:
 	}
 
 
-func print_report(name: String, r: Dictionary) -> void:
-	print("=== %s %s ===" % [name, DevScenarios.DESCRIPTIONS.get(name, "")])
+func print_report(scenario: ScenarioDef, r: Dictionary) -> void:
+	print("=== %s %s ===" % [scenario.name, scenario.description])
 	print("单位 %d · 战斗 %.1f 秒（%d 帧）· 结果：%s · 城门被踏 %d 次 · 剩余 我方 %d / 敌方 %d" % [
 		r.units, r.seconds, r.ticks, r.outcome, r.breaches, r.ally_alive, r.enemy_alive])
 	print("逻辑帧：均值 %.3fms · p99 %.3fms · 最大 %.3fms · 开战准备 %.1fms · 接敌前后 5 秒最大 %.3fms（接敌帧 %d）" % [
