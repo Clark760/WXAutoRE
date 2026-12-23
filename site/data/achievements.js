@@ -15,18 +15,18 @@ window.WXAUTO_DATA = {
   },
 
   stats: [
-    { label: "里程碑完成", value: 3, suffix: " / 5" },
-    { label: "50v200 逻辑帧", value: 1.61, decimals: 2, suffix: " ms", note: "旧项目 49.6ms · 目标 ≤4ms" },
-    { label: "自动化测试", value: 118, suffix: " 个" },
-    { label: "已定决策", value: 29, suffix: " 条" },
+    { label: "里程碑完成", value: 4, suffix: " / 5" },
+    { label: "50v200 逻辑帧", value: 1.49, decimals: 2, suffix: " ms", note: "旧项目 49.6ms · 目标 ≤4ms" },
+    { label: "自动化测试", value: 156, suffix: " 个" },
+    { label: "已定决策", value: 30, suffix: " 条" },
   ],
 
   milestones: [
     { id: "M0", name: "战斗核心", goal: "坐标、地图、数组化战斗、距离场、敌我 AI、城门、压测", status: "done" },
     { id: "M1", name: "数据与 Mod", goal: "类型化数据、Mod 加载与校验、注册表", status: "done" },
     { id: "M2", name: "功法与 Buff", goal: "触发器、选择器、效果、状态媒介与连携", status: "done" },
-    { id: "M3", name: "局内循环", goal: "卡池、商店、布阵、六关与参考解", status: "doing" },
-    { id: "M4", name: "操作与可读性", goal: "框选分组、驻守追击、战报与画中画", status: "todo" },
+    { id: "M3", name: "局内循环", goal: "卡池、商店、布阵、六关与参考解", status: "done" },
+    { id: "M4", name: "操作与可读性", goal: "框选分组、驻守追击、战报与画中画", status: "doing" },
   ],
 
   redlines: [
@@ -35,14 +35,14 @@ window.WXAUTO_DATA = {
       glyph: "滞",
       old: "250 单位时逻辑帧均值 49.6ms、峰值 159ms",
       target: "50v200：均值 ≤4ms · p99 ≤8ms · 最大 ≤12ms",
-      now: "加上功法和 Buff 以后仍达标：均值 1.61ms · p99 2.29ms · 最大 2.71ms；窗口模式 p95 8.3ms",
+      now: "终局地图上仍达标：均值 1.49ms · p99 2.58ms · 最大 3.04ms；窗口模式 p95 8.3ms",
     },
     {
       name: "索敌失效",
       glyph: "盲",
       old: "大部分角色拿不到目标，在后排干等；58% 的移动被堵",
       target: "我方闲置率 ≤10% · 远程 1 秒内开火 ≥95% · 驻守不越界",
-      now: "默认迎击：主动找敌、支援别路、拦截漏网；闲置率 B2 0% · B3 0.8%；远程 1 秒内开火 100%",
+      now: "默认迎击：主动找敌、支援别路、拦截漏网；闲置率 B2 0% · B3 8.1%；远程 1 秒内开火 100%",
     },
     {
       name: "功法乱放",
@@ -176,6 +176,26 @@ window.WXAUTO_DATA = {
         { text: "本体功法数据", href: REPO + "/tree/main/mods/base/data/skills" },
         { text: "设计文档 v0.7", href: REPO + "/blob/main/doc/02-最小可玩设计.md" },
         { text: "提交 fa0f85b", href: REPO + "/commit/fa0f85b" },
+      ],
+    },
+    {
+      date: "2026-12-23",
+      tag: "M3 · 局内循环",
+      title: "能从头打到尾了：请侠客、排兵布阵，守住六关",
+      summary: "从主界面点开始，到第六关守住两百人通关，中间没有断点。请侠客、招弟子、拖人布阵、看连携连线，漏了一个就输，输了会放给你看它是怎么漏过去的。",
+      highlights: [
+        "18 个侠客、4 种弟子、8 种敌人、44 个功法、6 张各不相同的地图，全部写在 JSON 里",
+        "侠客全局唯一：请到就移出卡池，低星被拿走以后商店自然越来越多地刷出高星",
+        "布阵全手动：拖单人、拖整队、互换位置；能连携的侠客之间画金线，够不着就变虚线",
+        "失败回放不录像：战斗是确定性的，按同样的布阵和种子重算一遍，画出那个敌人从出生到破门的整条脚印",
+        "每关都有一个不超预算的参考解，各换 10 个种子，60 场全部通关；会自己玩的简单玩家 24 局通关 14 局",
+        "用真实的鼠标事件从开局点到通关，抓到并修掉几个测试测不出来的问题，比如回放时镜头一拉近，棋子全都没画出来",
+        "新增 38 个测试，共 156 个",
+      ],
+      links: [
+        { text: "六关与参考解", href: REPO + "/tree/main/mods/base/data" },
+        { text: "设计文档 v0.8", href: REPO + "/blob/main/doc/02-最小可玩设计.md" },
+        { text: "提交 870d11e", href: REPO + "/commit/870d11e" },
       ],
     },
   ],
