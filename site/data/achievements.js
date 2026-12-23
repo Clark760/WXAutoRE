@@ -15,10 +15,10 @@ window.WXAUTO_DATA = {
   },
 
   stats: [
-    { label: "里程碑完成", value: 5, suffix: " / 5" },
-    { label: "50v200 逻辑帧", value: 1.48, decimals: 2, suffix: " ms", note: "旧项目 49.6ms · 目标 ≤4ms" },
-    { label: "自动化测试", value: 170, suffix: " 个" },
-    { label: "已定决策", value: 31, suffix: " 条" },
+    { label: "里程碑完成", value: 6, suffix: " / 6" },
+    { label: "50v200 逻辑帧", value: 1.59, decimals: 2, suffix: " ms", note: "旧项目 49.6ms · 目标 ≤4ms" },
+    { label: "自动化测试", value: 184, suffix: " 个" },
+    { label: "已定决策", value: 36, suffix: " 条" },
   ],
 
   milestones: [
@@ -27,6 +27,7 @@ window.WXAUTO_DATA = {
     { id: "M2", name: "功法与 Buff", goal: "触发器、选择器、效果、状态媒介与连携", status: "done" },
     { id: "M3", name: "局内循环", goal: "卡池、商店、布阵、六关与参考解", status: "done" },
     { id: "M4", name: "操作与可读性", goal: "框选编组、迎击驻守、战报与画中画", status: "done" },
+    { id: "M5", name: "秘籍装配", goal: "十二本秘籍、拖到人身上就学会、难度重调", status: "done" },
   ],
 
   redlines: [
@@ -35,14 +36,14 @@ window.WXAUTO_DATA = {
       glyph: "滞",
       old: "250 单位时逻辑帧均值 49.6ms、峰值 159ms",
       target: "50v200：均值 ≤4ms · p99 ≤8ms · 最大 ≤12ms",
-      now: "终局地图上仍达标：均值 1.48ms · p99 2.70ms · 最大 2.93ms；正式界面 4 倍速、小窗和战报全开，渲染帧 p95 6.8ms",
+      now: "终局带 5 本秘籍仍达标：均值 1.59ms · p99 2.71ms · 最大 3.15ms；正式界面 4 倍速、小窗和战报全开，渲染帧 p95 6.4ms",
     },
     {
       name: "索敌失效",
       glyph: "盲",
       old: "大部分角色拿不到目标，在后排干等；58% 的移动被堵",
       target: "我方闲置率 ≤10% · 远程 1 秒内开火 ≥95% · 驻守不越界",
-      now: "默认迎击：主动找敌、支援别路、拦截漏网；闲置率 B2 0% · B3 8.1%；远程 1 秒内开火 100%",
+      now: "默认迎击：主动找敌、支援别路、拦截漏网；闲置率 B2 0% · B3 6.4%；远程 1 秒内开火 100%",
     },
     {
       name: "功法乱放",
@@ -219,6 +220,30 @@ window.WXAUTO_DATA = {
       links: [
         { text: "设计文档 v0.9", href: REPO + "/blob/main/doc/02-最小可玩设计.md" },
         { text: "提交 f5e4778", href: REPO + "/commit/f5e4778" },
+      ],
+    },
+    {
+      date: "2026-12-23",
+      tag: "M5 · 秘籍装配",
+      title: "一本秘籍给谁学，整场的搭配就不一样",
+      summary: "每位侠客多了一个秘籍格。招式让他多会一个功法，心法改他的满蓝大招。按住秘籍拖到人身上，松手之前就能看到他学了以后的威力，以及能和谁多接上几招；不满意就换人，不花钱。",
+      highlights: [
+        "首批 12 本秘籍全部写在 JSON 里：缠丝手给暗器师找目标，震山劲让内功侠客也能给剑童首座起手",
+        "第 2、4 关打完三选一，商店每次也刷一本；同一本一局只出现一次",
+        "学不了会说明原因：清风道人的大招是治疗，学不了推开敌人的心法",
+        "秘籍教的功法和自带的一视同仁：没有有效目标就不放，施法诊断里照样能查",
+        "一量抓到一本废秘籍：龟息功写成残血才触发，平均每场只放 0.1 次；改成被围住时起护盾，变成 1.8 次",
+        "敌人总数不变，第 5、6 关换上更多长老和死士；会用秘籍的自动玩家，133 局通关 77 局（58%）",
+        "新增 14 个测试，共 184 个；六关参考解换 10 个种子仍然全部通关",
+      ],
+      metrics: [
+        { label: "50v200 逻辑帧均值", before: 49.6, after: 1.59, target: 4, unit: "ms" },
+        { label: "50v200 逻辑帧峰值", before: 158.8, after: 3.15, target: 12, unit: "ms" },
+      ],
+      links: [
+        { text: "12 本秘籍的数据", href: REPO + "/tree/main/mods/base/data/manuals" },
+        { text: "设计文档 v0.10", href: REPO + "/blob/main/doc/02-最小可玩设计.md" },
+        { text: "提交 ca765b6", href: REPO + "/commit/ca765b6" },
       ],
     },
   ],
