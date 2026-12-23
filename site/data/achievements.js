@@ -15,10 +15,10 @@ window.WXAUTO_DATA = {
   },
 
   stats: [
-    { label: "里程碑完成", value: 4, suffix: " / 5" },
-    { label: "50v200 逻辑帧", value: 1.49, decimals: 2, suffix: " ms", note: "旧项目 49.6ms · 目标 ≤4ms" },
-    { label: "自动化测试", value: 156, suffix: " 个" },
-    { label: "已定决策", value: 30, suffix: " 条" },
+    { label: "里程碑完成", value: 5, suffix: " / 5" },
+    { label: "50v200 逻辑帧", value: 1.48, decimals: 2, suffix: " ms", note: "旧项目 49.6ms · 目标 ≤4ms" },
+    { label: "自动化测试", value: 170, suffix: " 个" },
+    { label: "已定决策", value: 31, suffix: " 条" },
   ],
 
   milestones: [
@@ -26,7 +26,7 @@ window.WXAUTO_DATA = {
     { id: "M1", name: "数据与 Mod", goal: "类型化数据、Mod 加载与校验、注册表", status: "done" },
     { id: "M2", name: "功法与 Buff", goal: "触发器、选择器、效果、状态媒介与连携", status: "done" },
     { id: "M3", name: "局内循环", goal: "卡池、商店、布阵、六关与参考解", status: "done" },
-    { id: "M4", name: "操作与可读性", goal: "框选分组、驻守追击、战报与画中画", status: "doing" },
+    { id: "M4", name: "操作与可读性", goal: "框选编组、迎击驻守、战报与画中画", status: "done" },
   ],
 
   redlines: [
@@ -35,7 +35,7 @@ window.WXAUTO_DATA = {
       glyph: "滞",
       old: "250 单位时逻辑帧均值 49.6ms、峰值 159ms",
       target: "50v200：均值 ≤4ms · p99 ≤8ms · 最大 ≤12ms",
-      now: "终局地图上仍达标：均值 1.49ms · p99 2.58ms · 最大 3.04ms；窗口模式 p95 8.3ms",
+      now: "终局地图上仍达标：均值 1.48ms · p99 2.70ms · 最大 2.93ms；正式界面 4 倍速、小窗和战报全开，渲染帧 p95 6.8ms",
     },
     {
       name: "索敌失效",
@@ -196,6 +196,29 @@ window.WXAUTO_DATA = {
         { text: "六关与参考解", href: REPO + "/tree/main/mods/base/data" },
         { text: "设计文档 v0.8", href: REPO + "/blob/main/doc/02-最小可玩设计.md" },
         { text: "提交 870d11e", href: REPO + "/commit/870d11e" },
+      ],
+    },
+    {
+      date: "2026-12-23",
+      tag: "M4 · 操作与可读性",
+      title: "五十人一把拖完，三路战况一眼看清",
+      summary: "布阵还是全手动，但不用一个一个拖了：拉个框选中一群人，拖一个就整群跟着走，编好的组换了关还在。打起来以后，谁在出力、为什么没放、哪一路要漏，都能当场查到。",
+      highlights: [
+        "框选、加选、双击选同一种人；Ctrl+数字编组，按数字选中整组，整群拖动时队形不变",
+        "编组、迎击 / 驻守和队形跨关保留：换一张地图，把编组标签拖上去，整组就按原来的队形摆好",
+        "点任意单位：他在打谁、身上有什么状态、每个功法放了几次、现在差什么才能放",
+        "伤害、治疗、承伤排行和战斗日志：伤害来自哪些功法、谁接了谁的连携、谁被谁打倒，点一条就在战场上找到他",
+        "画中画：镜头拉近看一路时，别的路自动开小窗，跟着最靠前的敌人；点小窗，镜头跳过去",
+        "在正式界面里一量，抓到一处一直没发现的卡顿：地图 1632 格一格一格地画。改成一次画完，p95 从 27～31ms 降到 6.8ms",
+        "新增 14 个测试，共 170 个；鼠标和键盘走查加到三段，外加一段专门量帧间隔",
+      ],
+      metrics: [
+        { label: "50v200 逻辑帧均值", before: 49.6, after: 1.48, target: 4, unit: "ms" },
+        { label: "50v200 逻辑帧峰值", before: 158.8, after: 2.93, target: 12, unit: "ms" },
+      ],
+      links: [
+        { text: "设计文档 v0.9", href: REPO + "/blob/main/doc/02-最小可玩设计.md" },
+        { text: "提交 f5e4778", href: REPO + "/commit/f5e4778" },
       ],
     },
   ],
