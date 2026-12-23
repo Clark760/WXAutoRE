@@ -1,0 +1,59 @@
+[
+  {
+    "id": "u_disciple_combo",
+    "name": "u_disciple_combo",
+    "kind": "disciple",
+    "glyph": "测",
+    "color": "#ffffff",
+    "skills": [
+      "s_combo_ok"
+    ],
+    "stats": {
+      "hp": 100,
+      "atk": 10,
+      "def": 5,
+      "idr": 5,
+      "attack_interval": 1.0,
+      "range": 1,
+      "move_interval": 0.5
+    }
+  },
+  {
+    "id": "u_no_mp",
+    "name": "u_no_mp",
+    "kind": "hero",
+    "glyph": "测",
+    "color": "#ffffff",
+    "skills": [
+      "s_mp_ok"
+    ],
+    "stats": {
+      "hp": 100,
+      "atk": 10,
+      "def": 5,
+      "idr": 5,
+      "attack_interval": 1.0,
+      "range": 1,
+      "move_interval": 0.5
+    }
+  },
+  {
+    "id": "u_no_skill",
+    "name": "u_no_skill",
+    "kind": "hero",
+    "glyph": "测",
+    "color": "#ffffff",
+    "skills": [
+      "skill_nope"
+    ],
+    "stats": {
+      "hp": 100,
+      "atk": 10,
+      "def": 5,
+      "idr": 5,
+      "attack_interval": 1.0,
+      "range": 1,
+      "move_interval": 0.5
+    }
+  }
+]

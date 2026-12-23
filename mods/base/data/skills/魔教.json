@@ -1,0 +1,51 @@
+[
+  {
+    "id": "skill_cult_shigu",
+    "name": "蚀骨掌",
+    "description": "打伤目标和它身边的人，并让他们中毒。",
+    "tags": ["skill_palm", "skill_poison"],
+    "trigger": "mp_full",
+    "target": { "selector": "enemies_around_target", "radius": 1 },
+    "effects": [
+      { "op": "damage", "type": "internal", "base": 40, "ratio": 1.0 },
+      { "op": "apply_buff", "buff": "buff_zhongdu" }
+    ],
+    "cast_time": 0.4
+  },
+  {
+    "id": "skill_cult_shehun",
+    "name": "摄魂",
+    "description": "封住最近敌人的经脉，并削掉内力。",
+    "trigger": "periodic",
+    "trigger_params": { "interval": 8 },
+    "target": { "selector": "nearest_enemy", "range": 4 },
+    "effects": [
+      { "op": "apply_buff", "buff": "buff_fengmai" },
+      { "op": "mp_change", "amount": -30 }
+    ]
+  },
+  {
+    "id": "skill_boss_xuedaozhan",
+    "name": "血刀斩",
+    "description": "横扫身前的人，并破开防御。",
+    "tags": ["skill_blade"],
+    "trigger": "mp_full",
+    "target": { "selector": "enemies_around_target", "radius": 1, "min_count": 2 },
+    "effects": [
+      { "op": "damage", "type": "external", "base": 60, "ratio": 1.6 },
+      { "op": "apply_buff", "buff": "buff_pofang" }
+    ],
+    "cast_time": 0.4
+  },
+  {
+    "id": "skill_boss_kuangbao",
+    "name": "狂暴",
+    "description": "气血过半时发狂。",
+    "trigger": "hp_below",
+    "trigger_params": { "ratio": 0.5 },
+    "target": { "selector": "self" },
+    "effects": [
+      { "op": "apply_buff", "buff": "buff_kuangbao" }
+    ]
+  }
+]

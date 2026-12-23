@@ -12,12 +12,16 @@ const TEAM_ENEMY: int = 1
 const FLAG_SUICIDER: int = 1
 const FLAG_RANGED: int = 2
 const FLAG_HERO: int = 4
+## 真正的侠客（kind = hero）：只有他们能触发、能接连携
+const FLAG_COMBO: int = 8
 
-enum UnitState { GUARD, MOVING, ATTACKING, BLOCKED, RETURNING, ADVANCING, DEAD }
+enum UnitState { GUARD, MOVING, ATTACKING, BLOCKED, RETURNING, ADVANCING, DEAD, CASTING, CONTROLLED }
 
 ## 我方行为模式（设计文档 6.5）：迎击 = 主动寻敌、优先拦截离城门近的；驻守 = 只在防区内迎敌。
 const MODE_INTERCEPT: int = 0
 const MODE_GUARD: int = 1
+
+const TIMER_EPS: float = 0.001
 
 ## 0 = 外功（用 def_ext 减免），1 = 内功（用 def_int 减免）
 const DAMAGE_EXTERNAL: int = 0
@@ -54,6 +58,39 @@ var def_int: PackedFloat32Array = PackedFloat32Array()
 var attack_interval: PackedFloat32Array = PackedFloat32Array()
 var move_interval: PackedFloat32Array = PackedFloat32Array()
 var crit: PackedFloat32Array = PackedFloat32Array()
+
+## 功法和 Buff 用到的属性。atk / iat 是算上 Buff 以后的值；offense 是两者里较高的，普攻用
+var atk: PackedFloat32Array = PackedFloat32Array()
+var iat: PackedFloat32Array = PackedFloat32Array()
+var mp: PackedFloat32Array = PackedFloat32Array()
+var mp_max: PackedFloat32Array = PackedFloat32Array()
+## 倍率：造成的伤害、受到的伤害、受到的治疗、获得的内力
+var damage_dealt: PackedFloat32Array = PackedFloat32Array()
+var damage_taken: PackedFloat32Array = PackedFloat32Array()
+var heal_taken: PackedFloat32Array = PackedFloat32Array()
+var mp_gain: PackedFloat32Array = PackedFloat32Array()
+var shield: PackedFloat32Array = PackedFloat32Array()
+var shield_until: PackedFloat32Array = PackedFloat32Array()
+
+## 正受到的控制、免疫的控制（位掩码，见 BuffDef.CONTROL_*）
+var control: PackedByteArray = PackedByteArray()
+var immune: PackedByteArray = PackedByteArray()
+## 身上的状态标签；对哪些状态标签有专门的增伤（位掩码，见 TagDef.bit）
+var tag_mask: PackedInt64Array = PackedInt64Array()
+var vs_mask: PackedInt64Array = PackedInt64Array()
+var taunted_by: PackedInt32Array = PackedInt32Array()
+## 身上第一个 Buff 在 BattleBuffs 池里的下标，-1 = 没有
+var buff_head: PackedInt32Array = PackedInt32Array()
+
+## 功法在 BattleSkills 里的下标：从 first_skill 开始连续 skill_count 个
+var first_skill: PackedInt32Array = PackedInt32Array()
+var skill_count: PackedByteArray = PackedByteArray()
+## 正在施放的功法（-1 = 没有）和施法结束的时刻
+var cast_skill: PackedInt32Array = PackedInt32Array()
+var cast_until: PackedFloat32Array = PackedFloat32Array()
+## 最后一次伤害是谁打的、属于第几层连锁（ally_died、hp_below 的事件目标和连锁上限要用）
+var hurt_by: PackedInt32Array = PackedInt32Array()
+var hurt_depth: PackedByteArray = PackedByteArray()
 
 ## 计时器（秒）
 var attack_cd: PackedFloat32Array = PackedFloat32Array()
@@ -116,6 +153,28 @@ func setup(p_map: BattleMap, p_capacity: int) -> void:
 	move_start.resize(capacity)
 	move_dur.resize(capacity)
 	hit_time.resize(capacity)
+	atk.resize(capacity)
+	iat.resize(capacity)
+	mp.resize(capacity)
+	mp_max.resize(capacity)
+	damage_dealt.resize(capacity)
+	damage_taken.resize(capacity)
+	heal_taken.resize(capacity)
+	mp_gain.resize(capacity)
+	shield.resize(capacity)
+	shield_until.resize(capacity)
+	control.resize(capacity)
+	immune.resize(capacity)
+	tag_mask.resize(capacity)
+	vs_mask.resize(capacity)
+	taunted_by.resize(capacity)
+	buff_head.resize(capacity)
+	first_skill.resize(capacity)
+	skill_count.resize(capacity)
+	cast_skill.resize(capacity)
+	cast_until.resize(capacity)
+	hurt_by.resize(capacity)
+	hurt_depth.resize(capacity)
 	occupant.resize(map.cell_count)
 	occupant.fill(-1)
 	alive_count[0] = 0
@@ -152,33 +211,35 @@ func add_unit(d: UnitDef, p_team: int, p_cell: int) -> int:
 		f |= FLAG_RANGED
 	if d.is_hero:
 		f |= FLAG_HERO
+	if d.is_combo_hero:
+		f |= FLAG_COMBO
 	flags[i] = f
 	state[i] = UnitState.GUARD if p_team == TEAM_ALLY else UnitState.ADVANCING
 	mode[i] = MODE_INTERCEPT
-	# 普攻用两种攻击里较高的一种
-	if d.atk >= d.iat:
-		damage_type[i] = DAMAGE_EXTERNAL
-		offense[i] = d.atk
-	else:
-		damage_type[i] = DAMAGE_INTERNAL
-		offense[i] = d.iat
+	reset_stats(i, d)
 
 	cell[i] = p_cell
 	home[i] = p_cell
 	target[i] = -1
 	attackers[i] = 0
 	last_attacker[i] = -1
-	attack_range[i] = maxi(1, d.attack_range)
 	guard_radius[i] = d.guard_radius
 	alert_radius[i] = d.alert_radius
 
 	hp[i] = d.hp
 	hp_max[i] = d.hp
-	def_ext[i] = d.def_ext
-	def_int[i] = d.def_int
-	attack_interval[i] = d.attack_interval
-	move_interval[i] = d.move_interval
-	crit[i] = d.crit
+	mp[i] = 0.0
+	mp_max[i] = d.mp_max
+	shield[i] = 0.0
+	shield_until[i] = 0.0
+	immune[i] = d.immune_mask
+	buff_head[i] = -1
+	first_skill[i] = 0
+	skill_count[i] = 0
+	cast_skill[i] = -1
+	cast_until[i] = 0.0
+	hurt_by[i] = -1
+	hurt_depth[i] = 0
 
 	attack_cd[i] = 0.0
 	move_cd[i] = 0.0
@@ -196,6 +257,71 @@ func add_unit(d: UnitDef, p_team: int, p_cell: int) -> int:
 	occupant[p_cell] = i
 	alive_count[p_team] += 1
 	return i
+
+
+## 会被 Buff 修正的属性恢复成没有任何 Buff 时的值。放单位和重算属性（BattleBuffs.recalc）都从这里开始。
+func reset_stats(i: int, d: UnitDef) -> void:
+	atk[i] = d.atk
+	iat[i] = d.iat
+	pick_offense(i)
+	def_ext[i] = d.def_ext
+	def_int[i] = d.def_int
+	attack_range[i] = maxi(1, d.attack_range)
+	attack_interval[i] = d.attack_interval
+	move_interval[i] = d.move_interval
+	crit[i] = d.crit
+	damage_dealt[i] = 1.0
+	damage_taken[i] = 1.0
+	heal_taken[i] = 1.0
+	mp_gain[i] = 1.0
+	control[i] = 0
+	tag_mask[i] = 0
+	vs_mask[i] = 0
+	taunted_by[i] = -1
+
+
+## 换普攻目标，顺带维护"有几个人在打它"
+func set_target(i: int, t: int) -> void:
+	var old: int = target[i]
+	if old == t:
+		return
+	if old >= 0:
+		attackers[old] -= 1
+	target[i] = t
+	if t >= 0:
+		attackers[t] += 1
+
+
+## 普攻用两种攻击里较高的一种
+func pick_offense(i: int) -> void:
+	if atk[i] >= iat[i]:
+		damage_type[i] = DAMAGE_EXTERNAL
+		offense[i] = atk[i]
+	else:
+		damage_type[i] = DAMAGE_INTERNAL
+		offense[i] = iat[i]
+
+
+## 单位行动前走一帧冷却；≤ 0 表示可以行动。
+func tick_timers(i: int, dt: float) -> void:
+	attack_cd[i] = _countdown(attack_cd[i], dt)
+	move_cd[i] = _countdown(move_cd[i], dt)
+	retarget_cd[i] = maxf(retarget_cd[i] - dt, 0.0)
+	sidestep_cd[i] = maxf(sidestep_cd[i] - dt, 0.0)
+
+
+## 走完时不足一帧的余数留成负数，下一次冷却从那里接着算（next_cd），所以 0.45 秒的间隔平均下来就是 0.45 秒，
+## 攻速、移速的小幅加成也不会被 0.1 秒的逻辑帧吃掉。已经闲了一整帧的不留余数。
+## 差不到 1 毫秒算走完：0.1 在 32 位浮点里不精确，一帧帧减下来会剩一点点。
+static func _countdown(cd: float, dt: float) -> float:
+	var left: float = cd - dt
+	if left > TIMER_EPS:
+		return left
+	return left if cd > TIMER_EPS and left < -TIMER_EPS else 0.0
+
+
+static func next_cd(cd: float, interval: float) -> float:
+	return interval + minf(cd, 0.0)
 
 
 func unit_def(i: int) -> UnitDef:

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "skill_free_duanshui",
+    "name": "断水刀",
+    "description": "突进到远处的敌人身边砍一刀。",
+    "tags": ["skill_blade"],
+    "trigger": "mp_full",
+    "target": { "selector": "farthest_enemy", "range": 4 },
+    "conditions": [
+      { "type": "self_hp_above", "ratio": 0.3 }
+    ],
+    "effects": [
+      { "op": "dash_to_target" },
+      { "op": "damage", "type": "external", "base": 80, "ratio": 2.2 }
+    ]
+  },
+  {
+    "id": "skill_free_chengshi",
+    "name": "乘势斩",
+    "description": "连携：队友出掌时跟上一刀，并破开目标的防御。",
+    "tags": ["skill_blade"],
+    "trigger": "ally_cast",
+    "trigger_params": { "skill_tags": ["skill_palm"], "radius": 5 },
+    "target": { "selector": "event_target", "range": 6 },
+    "effects": [
+      { "op": "dash_to_target" },
+      { "op": "apply_buff", "buff": "buff_pofang" },
+      { "op": "damage", "type": "external", "base": 60, "ratio": 1.5 }
+    ],
+    "cooldown": 4
+  }
+]

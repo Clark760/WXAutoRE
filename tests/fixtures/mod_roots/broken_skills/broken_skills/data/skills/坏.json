@@ -1,0 +1,273 @@
+[
+  {
+    "id": "s_no_selector",
+    "name": "没写选择器",
+    "trigger": "mp_full",
+    "target": {
+      "range": 3
+    },
+    "effects": [
+      {
+        "op": "damage",
+        "base": 10
+      }
+    ]
+  },
+  {
+    "id": "s_typo_selector",
+    "name": "选择器拼错",
+    "trigger": "mp_full",
+    "target": {
+      "selector": "lowest_hp_aly"
+    },
+    "effects": [
+      {
+        "op": "damage",
+        "base": 10
+      }
+    ]
+  },
+  {
+    "id": "s_typo_key",
+    "name": "键拼错",
+    "trigger": "mp_full",
+    "target": {
+      "selecter": "self"
+    },
+    "effects": [
+      {
+        "op": "damage",
+        "base": 10
+      }
+    ]
+  },
+  {
+    "id": "s_periodic",
+    "name": "间隔太短",
+    "trigger": "periodic",
+    "trigger_params": {
+      "interval": 0.5
+    },
+    "target": {
+      "selector": "nearest_enemy"
+    },
+    "effects": [
+      {
+        "op": "damage",
+        "base": 10
+      }
+    ]
+  },
+  {
+    "id": "s_attack_hit",
+    "name": "每次普攻都放",
+    "trigger": "attack_hit",
+    "target": {
+      "selector": "event_target"
+    },
+    "effects": [
+      {
+        "op": "damage",
+        "base": 10
+      }
+    ]
+  },
+  {
+    "id": "s_combo_no_radius",
+    "name": "连携没半径没冷却",
+    "trigger": "ally_cast",
+    "trigger_params": {
+      "skill_tags": [
+        "skill_palm"
+      ]
+    },
+    "target": {
+      "selector": "event_target"
+    },
+    "effects": [
+      {
+        "op": "damage",
+        "base": 10
+      }
+    ]
+  },
+  {
+    "id": "s_combo_big_radius",
+    "name": "连携半径太大",
+    "trigger": "ally_cast",
+    "trigger_params": {
+      "skill_tags": [
+        "skill_palm"
+      ],
+      "radius": 7
+    },
+    "target": {
+      "selector": "event_target"
+    },
+    "effects": [
+      {
+        "op": "damage",
+        "base": 10
+      }
+    ],
+    "cooldown": 3
+  },
+  {
+    "id": "s_combo_bad_tag",
+    "name": "连携监听状态标签",
+    "trigger": "ally_cast",
+    "trigger_params": {
+      "skill_tags": [
+        "status_root"
+      ],
+      "radius": 3
+    },
+    "target": {
+      "selector": "event_target"
+    },
+    "effects": [
+      {
+        "op": "damage",
+        "base": 10
+      }
+    ],
+    "cooldown": 3
+  },
+  {
+    "id": "s_no_buff",
+    "name": "Buff 不存在",
+    "trigger": "mp_full",
+    "target": {
+      "selector": "nearest_enemy"
+    },
+    "effects": [
+      {
+        "op": "apply_buff",
+        "buff": "buff_nope"
+      }
+    ]
+  },
+  {
+    "id": "s_no_tag",
+    "name": "标签不存在",
+    "tags": [
+      "skill_nope"
+    ],
+    "trigger": "mp_full",
+    "target": {
+      "selector": "nearest_enemy",
+      "with_buff_tag": "status_nope"
+    },
+    "effects": [
+      {
+        "op": "damage",
+        "base": 10
+      }
+    ]
+  },
+  {
+    "id": "s_wrong_side",
+    "name": "治疗敌人",
+    "trigger": "mp_full",
+    "target": {
+      "selector": "nearest_enemy"
+    },
+    "effects": [
+      {
+        "op": "heal",
+        "base": 10
+      }
+    ]
+  },
+  {
+    "id": "s_no_event",
+    "name": "没有事件目标",
+    "trigger": "mp_full",
+    "target": {
+      "selector": "event_target"
+    },
+    "effects": [
+      {
+        "op": "damage",
+        "base": 10
+      }
+    ]
+  },
+  {
+    "id": "s_params",
+    "name": "参数写错地方",
+    "trigger": "mp_full",
+    "trigger_params": {
+      "interval": 3
+    },
+    "target": {
+      "selector": "self",
+      "radius": 3
+    },
+    "effects": [
+      {
+        "op": "heal",
+        "base": 10
+      }
+    ]
+  },
+  {
+    "id": "s_no_effects",
+    "name": "没有效果",
+    "trigger": "mp_full",
+    "target": {
+      "selector": "self"
+    },
+    "effects": []
+  },
+  {
+    "id": "s_mp_cost",
+    "name": "满蓝又写消耗",
+    "trigger": "mp_full",
+    "target": {
+      "selector": "nearest_enemy"
+    },
+    "effects": [
+      {
+        "op": "damage",
+        "base": 10
+      }
+    ],
+    "mp_cost": 10
+  },
+  {
+    "id": "s_combo_ok",
+    "name": "合法的连携",
+    "trigger": "ally_cast",
+    "trigger_params": {
+      "skill_tags": [
+        "skill_palm"
+      ],
+      "radius": 3
+    },
+    "target": {
+      "selector": "event_target"
+    },
+    "effects": [
+      {
+        "op": "damage",
+        "base": 10
+      }
+    ],
+    "cooldown": 3
+  },
+  {
+    "id": "s_mp_ok",
+    "name": "合法的满蓝",
+    "trigger": "mp_full",
+    "target": {
+      "selector": "nearest_enemy"
+    },
+    "effects": [
+      {
+        "op": "damage",
+        "base": 10
+      }
+    ]
+  }
+]

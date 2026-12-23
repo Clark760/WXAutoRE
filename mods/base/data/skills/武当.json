@@ -1,0 +1,51 @@
+[
+  {
+    "id": "skill_wudang_liangyi",
+    "name": "两仪剑气",
+    "description": "在人最多的地方放出剑气。",
+    "tags": ["skill_sword_qi"],
+    "trigger": "mp_full",
+    "target": { "selector": "densest_enemies", "range": 3, "radius": 1, "min_count": 2 },
+    "effects": [
+      { "op": "damage", "type": "internal", "base": 60, "ratio": 1.4 }
+    ],
+    "cast_time": 0.2
+  },
+  {
+    "id": "skill_wudang_zhuiji",
+    "name": "剑气追击",
+    "description": "连携：队友打退敌人时，对同一个目标追加一道剑气。",
+    "tags": ["skill_sword_qi"],
+    "trigger": "ally_cast",
+    "trigger_params": { "skill_tags": ["skill_knockback"], "radius": 5 },
+    "target": { "selector": "event_target", "range": 7 },
+    "effects": [
+      { "op": "damage", "type": "internal", "base": 100, "ratio": 2.0 }
+    ],
+    "cooldown": 4
+  },
+  {
+    "id": "skill_wudang_huichun",
+    "name": "回春诀",
+    "description": "治疗附近伤得最重的同伴，都不重就不放。",
+    "tags": ["skill_heal"],
+    "trigger": "mp_full",
+    "target": { "selector": "lowest_hp_ally", "range": 5, "max_hp_ratio": 0.7 },
+    "effects": [
+      { "op": "heal", "base": 200, "ratio": 2.5 }
+    ],
+    "cooldown": 2,
+    "cast_time": 0.3
+  },
+  {
+    "id": "skill_wudang_qingxin",
+    "name": "清心咒",
+    "description": "定期给身边的同伴解除减益。",
+    "trigger": "periodic",
+    "trigger_params": { "interval": 5 },
+    "target": { "selector": "allies_around_self", "radius": 4 },
+    "effects": [
+      { "op": "remove_buff", "kind": "debuff" }
+    ]
+  }
+]

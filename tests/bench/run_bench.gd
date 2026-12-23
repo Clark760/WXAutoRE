@@ -1,6 +1,6 @@
 extends SceneTree
 
-## 压测：headless 跑 mods/base 里的调试场景（B1～B4），输出逻辑帧耗时、闲置率、远程开火延迟等，
+## 压测：headless 跑 mods/base 里的调试场景（B1～B4），输出逻辑帧耗时、闲置率、远程开火延迟、施法诊断等，
 ## 并按设计文档 10.1 的阈值判定。
 ## 用法：godot --headless --path . --script res://tests/bench/run_bench.gd -- B1 B2 [--seed=1]
 ## 场景可以写名称（B2）或 id（bench_b2）；不带场景时跑全部。不带 --seed 时用场景自己的种子。
@@ -11,8 +11,9 @@ const MAX_SECONDS: float = 300.0
 ## 设计文档 10.1。B4 只记录不判定。
 const THRESHOLDS: Dictionary = {
 	"B1": {"ally_idle": 0.05},
-	"B2": {"avg_ms": 4.0, "p99_ms": 8.0, "max_ms": 12.0, "ally_idle": 0.10, "fire_1s": 0.95, "guard": 0},
-	"B3": {"avg_ms": 4.0, "p99_ms": 8.0, "max_ms": 12.0},
+	"B2": {"avg_ms": 4.0, "p99_ms": 8.0, "max_ms": 12.0, "ally_idle": 0.10, "fire_1s": 0.95, "guard": 0,
+		"invalid_casts": 0.01},
+	"B3": {"avg_ms": 4.0, "p99_ms": 8.0, "max_ms": 12.0, "invalid_casts": 0.01},
 }
 
 
@@ -109,6 +110,10 @@ func run_one(data: GameData, scenario: ScenarioDef, seed_override: int) -> Dicti
 		"fire_samples": metrics.fire_samples,
 		"fire_avg_s": metrics.fire_latency_sum / maxf(1.0, metrics.fire_samples),
 		"guard": metrics.guard_violations,
+		"casts": sim.skills.total(BattleSkills.Stat.DONE),
+		"combos": sim.skills.total(BattleSkills.Stat.COMBO),
+		"invalid_casts": sim.skills.invalid_ratio(),
+		"skills": sim.skills.summary(),
 		"breaches": sim.breach_count,
 		"ally_alive": sim.st.alive_count[BattleState.TEAM_ALLY],
 		"enemy_alive": sim.st.alive_count[BattleState.TEAM_ENEMY],
@@ -126,6 +131,10 @@ func print_report(scenario: ScenarioDef, r: Dictionary) -> void:
 		r.avg_ms, r.p99_ms, r.max_ms, r.start_ms, r.contact_max_ms, r.contact_tick])
 	print("索敌：我方闲置率 %.1f%% · 敌方闲置率 %.1f%% · 远程 1 秒内开火 %.1f%%（%d 次，平均 %.2f 秒）· 越出防区 %d 帧" % [
 		r.ally_idle * 100.0, r.enemy_idle * 100.0, r.fire_1s * 100.0, r.fire_samples, r.fire_avg_s, r.guard])
+	if not r.skills.is_empty():
+		print("功法：完成施放 %d 次 · 其中连携 %d 次 · 无效施放率 %.1f%%" % [r.casts, r.combos, r.invalid_casts * 100.0])
+		for row in r.skills:
+			print("    " + BattleSkills.summary_line(row))
 	print("状态哈希 %d" % r.hash)
 
 

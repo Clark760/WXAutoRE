@@ -77,10 +77,7 @@ func bind(p_sim: BattleSim) -> void:
 
 func step(i: int) -> void:
 	var dt: float = BattleSim.TICK
-	attack_cd[i] = maxf(attack_cd[i] - dt, 0.0)
-	move_cd[i] = maxf(move_cd[i] - dt, 0.0)
-	retarget_cd[i] = maxf(retarget_cd[i] - dt, 0.0)
-	sidestep_cd[i] = maxf(sidestep_cd[i] - dt, 0.0)
+	st.tick_timers(i, dt)
 
 	var c: int = cell[i]
 	var rng: int = attack_range[i]

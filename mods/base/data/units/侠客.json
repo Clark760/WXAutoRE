@@ -1,0 +1,72 @@
+[
+  {
+    "id": "hero_shaolin_luohan",
+    "name": "罗汉僧",
+    "kind": "hero",
+    "glyph": "罗",
+    "color": "#c8a040",
+    "tags": ["sect_shaolin"],
+    "skills": ["skill_shaolin_fumozhang", "skill_shaolin_jinzhongzhao"],
+    "stats": { "hp": 2600, "mp_max": 60, "atk": 95, "iat": 40, "def": 120, "idr": 80, "attack_interval": 1.0, "range": 1, "move_interval": 0.42, "crit": 0.05 }
+  },
+  {
+    "id": "hero_shaolin_jingang",
+    "name": "怒目金刚",
+    "kind": "hero",
+    "glyph": "刚",
+    "color": "#d8902c",
+    "tags": ["sect_shaolin"],
+    "skills": ["skill_shaolin_shizihou", "skill_shaolin_numu"],
+    "stats": { "hp": 3200, "mp_max": 100, "atk": 80, "iat": 50, "def": 140, "idr": 95, "attack_interval": 1.1, "range": 1, "move_interval": 0.45, "crit": 0.05 }
+  },
+  {
+    "id": "hero_wudang_shouzuo",
+    "name": "剑童首座",
+    "kind": "hero",
+    "glyph": "首",
+    "color": "#3a8f84",
+    "tags": ["sect_wudang"],
+    "skills": ["skill_wudang_liangyi", "skill_wudang_zhuiji"],
+    "stats": { "hp": 1500, "mp_max": 90, "atk": 40, "iat": 130, "def": 60, "idr": 90, "attack_interval": 0.8, "range": 1, "move_interval": 0.4, "crit": 0.15 }
+  },
+  {
+    "id": "hero_wudang_qingfeng",
+    "name": "清风道人",
+    "kind": "hero",
+    "glyph": "清",
+    "color": "#5aa8b8",
+    "tags": ["sect_wudang"],
+    "skills": ["skill_wudang_huichun", "skill_wudang_qingxin"],
+    "stats": { "hp": 1300, "mp_max": 60, "atk": 30, "iat": 100, "def": 50, "idr": 90, "attack_interval": 1.0, "range": 3, "move_interval": 0.45, "crit": 0.05 }
+  },
+  {
+    "id": "hero_tangmen_anqi",
+    "name": "暗器师",
+    "kind": "hero",
+    "glyph": "暗",
+    "color": "#7a55a8",
+    "tags": ["sect_tangmen"],
+    "skills": ["skill_tangmen_poxue", "skill_tangmen_fengxue"],
+    "stats": { "hp": 1100, "mp_max": 80, "atk": 115, "iat": 30, "def": 40, "idr": 50, "attack_interval": 0.9, "range": 5, "move_interval": 0.45, "crit": 0.2 }
+  },
+  {
+    "id": "hero_tangmen_dushi",
+    "name": "毒师",
+    "kind": "hero",
+    "glyph": "毒",
+    "color": "#5f8f3a",
+    "tags": ["sect_tangmen"],
+    "skills": ["skill_tangmen_duwu", "skill_tangmen_dujing"],
+    "stats": { "hp": 1150, "mp_max": 90, "atk": 30, "iat": 95, "def": 40, "idr": 60, "attack_interval": 1.0, "range": 4, "move_interval": 0.48, "crit": 0.05 }
+  },
+  {
+    "id": "hero_free_daoke",
+    "name": "独行刀客",
+    "kind": "hero",
+    "glyph": "刀",
+    "color": "#7f8790",
+    "tags": [],
+    "skills": ["skill_free_duanshui", "skill_free_chengshi"],
+    "stats": { "hp": 1800, "mp_max": 90, "atk": 135, "iat": 30, "def": 70, "idr": 55, "attack_interval": 0.9, "range": 1, "move_interval": 0.36, "crit": 0.2 }
+  }
+]

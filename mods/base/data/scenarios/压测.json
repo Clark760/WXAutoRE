@@ -30,5 +30,13 @@
     "stage": "stage_bench_b4",
     "lineup": "lineup_bench_60",
     "seed": 1
+  },
+  {
+    "id": "demo_skills",
+    "name": "功法",
+    "description": "16v40 · 7 个侠客，看功法、状态媒介和连携",
+    "stage": "stage_demo_skills",
+    "lineup": "lineup_demo_skills",
+    "seed": 12
   }
 ]

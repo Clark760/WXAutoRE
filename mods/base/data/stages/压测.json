@@ -4,14 +4,8 @@
     "name": "压测 B1",
     "map": "map_bench_open",
     "enemies": [
-      {
-        "unit": "enemy_bandit",
-        "count": 14
-      },
-      {
-        "unit": "enemy_archer",
-        "count": 6
-      }
+      { "unit": "enemy_bandit", "count": 14 },
+      { "unit": "enemy_archer", "count": 6 }
     ]
   },
   {
@@ -19,26 +13,11 @@
     "name": "压测 B2",
     "map": "map_three_lanes",
     "enemies": [
-      {
-        "unit": "enemy_boss_xuedao",
-        "count": 1
-      },
-      {
-        "unit": "enemy_cult_elder",
-        "count": 4
-      },
-      {
-        "unit": "enemy_cultist",
-        "count": 135
-      },
-      {
-        "unit": "enemy_cult_deathsworn",
-        "count": 10
-      },
-      {
-        "unit": "enemy_archer",
-        "count": 50
-      }
+      { "unit": "enemy_boss_xuedao", "count": 1 },
+      { "unit": "enemy_cult_elder", "count": 4 },
+      { "unit": "enemy_cultist", "count": 135 },
+      { "unit": "enemy_cult_deathsworn", "count": 10 },
+      { "unit": "enemy_archer", "count": 50 }
     ]
   },
   {
@@ -46,18 +25,9 @@
     "name": "压测 B3",
     "map": "map_two_lanes_choke",
     "enemies": [
-      {
-        "unit": "enemy_bandit",
-        "count": 120
-      },
-      {
-        "unit": "enemy_bandit_scout",
-        "count": 40
-      },
-      {
-        "unit": "enemy_archer",
-        "count": 40
-      }
+      { "unit": "enemy_bandit", "count": 120 },
+      { "unit": "enemy_bandit_scout", "count": 40 },
+      { "unit": "enemy_archer", "count": 40 }
     ]
   },
   {
@@ -65,18 +35,20 @@
     "name": "压测 B4",
     "map": "map_three_lanes",
     "enemies": [
-      {
-        "unit": "enemy_cultist",
-        "count": 160
-      },
-      {
-        "unit": "enemy_cult_deathsworn",
-        "count": 20
-      },
-      {
-        "unit": "enemy_archer",
-        "count": 60
-      }
+      { "unit": "enemy_cultist", "count": 160 },
+      { "unit": "enemy_cult_deathsworn", "count": 20 },
+      { "unit": "enemy_archer", "count": 60 }
+    ]
+  },
+  {
+    "id": "stage_demo_skills",
+    "name": "功法演示",
+    "map": "map_demo_skills",
+    "enemies": [
+      { "unit": "enemy_boss_xuedao", "count": 1 },
+      { "unit": "enemy_cult_elder", "count": 2 },
+      { "unit": "enemy_cultist", "count": 30 },
+      { "unit": "enemy_archer", "count": 7 }
     ]
   }
 ]

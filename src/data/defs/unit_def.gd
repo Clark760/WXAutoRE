@@ -11,7 +11,7 @@ const BIG_KINDS: PackedStringArray = ["hero", "elite", "boss"]
 const COPY_PROPS: PackedStringArray = [
 	"id", "name", "kind", "glyph", "color", "is_hero", "suicider",
 	"hp", "atk", "iat", "def_ext", "def_int", "attack_interval", "attack_range",
-	"move_interval", "crit", "guard_radius", "alert_radius",
+	"move_interval", "crit", "guard_radius", "alert_radius", "mp_max", "immune_mask", "is_combo_hero",
 ]
 
 var name: String = ""
@@ -24,8 +24,18 @@ var tags: Array = []
 var suicider: bool = false
 ## 由 kind 推出来：侠客、精英、首领的棋子画大一圈
 var is_hero: bool = false
+## 真正的侠客（kind = hero）：连携只在他们之间发生（设计文档 7.7）
+var is_combo_hero: bool = false
+## 功法 id；加载完成后对应的定义在 skill_defs
+var skills: Array = []
+var skill_defs: Array = []
+## 免疫的控制
+var immune: Array = []
+var immune_mask: int = 0
 
 var hp: float = 100.0
+## 内力上限，0 = 没有内力
+var mp_max: float = 0.0
 var atk: float = 10.0
 var iat: float = 0.0
 var def_ext: float = 0.0
@@ -40,8 +50,26 @@ var guard_radius: int = 3
 var alert_radius: int = 2
 
 
-func finish(_data: GameData, _ctx: LoadContext) -> void:
+func finish(data: GameData, ctx: LoadContext) -> void:
 	is_hero = BIG_KINDS.has(kind)
+	is_combo_hero = kind == "hero"
+	immune_mask = BuffDef.control_bits(immune)
+	for k in skills.size():
+		var s: SkillDef = data.skill(skills[k])
+		if s == null:
+			continue
+		var path: String = "skills[%d]" % k
+		if skills.find(skills[k]) != k:
+			ctx.error(path, "功法「%s」重复了" % skills[k])
+			continue
+		if s.is_mp_full() and mp_max <= 0.0:
+			ctx.error(path, "功法「%s」是满蓝触发，但这个单位没有内力（stats.mp_max 是 0），永远放不出来" % s.id)
+		if s.mp_cost > mp_max:
+			ctx.error(path, "功法「%s」要消耗 %s 内力，超过了这个单位的内力上限 %s" % [
+				s.id, FieldSpec._num(s.mp_cost), FieldSpec._num(mp_max)])
+		if s.is_combo() and not is_combo_hero:
+			ctx.error(path, "功法「%s」是连携（ally_cast），只能给侠客（hero）用，这个单位的种类是 %s" % [s.id, kind])
+		skill_defs.append(s)
 
 
 func is_ally_side() -> bool:
@@ -58,4 +86,7 @@ func copy() -> UnitDef:
 	for p in COPY_PROPS:
 		d.set(p, get(p))
 	d.tags = tags.duplicate()
+	d.skills = skills.duplicate()
+	d.skill_defs = skill_defs.duplicate()
+	d.immune = immune.duplicate()
 	return d

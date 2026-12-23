@@ -3,54 +3,50 @@
     "id": "lineup_bench_20",
     "name": "压测 20 人",
     "units": [
-      {
-        "unit": "disciple_shaolin_wuseng",
-        "count": 8
-      },
-      {
-        "unit": "disciple_wudang_jiantong",
-        "count": 6
-      },
-      {
-        "unit": "disciple_tangmen_dizi",
-        "count": 6
-      }
+      { "unit": "disciple_shaolin_wuseng", "count": 8 },
+      { "unit": "disciple_wudang_jiantong", "count": 6 },
+      { "unit": "disciple_tangmen_dizi", "count": 6 }
     ]
   },
   {
     "id": "lineup_bench_50",
-    "name": "压测 50 人",
+    "name": "压测 50 人（7 侠客 + 43 弟子）",
     "units": [
-      {
-        "unit": "disciple_shaolin_wuseng",
-        "count": 18
-      },
-      {
-        "unit": "disciple_wudang_jiantong",
-        "count": 14
-      },
-      {
-        "unit": "disciple_tangmen_dizi",
-        "count": 18
-      }
+      { "unit": "hero_shaolin_luohan", "count": 1 },
+      { "unit": "hero_shaolin_jingang", "count": 1 },
+      { "unit": "hero_wudang_shouzuo", "count": 1 },
+      { "unit": "hero_wudang_qingfeng", "count": 1 },
+      { "unit": "hero_tangmen_anqi", "count": 1 },
+      { "unit": "hero_tangmen_dushi", "count": 1 },
+      { "unit": "hero_free_daoke", "count": 1 },
+      { "unit": "disciple_shaolin_wuseng", "count": 15 },
+      { "unit": "disciple_wudang_jiantong", "count": 12 },
+      { "unit": "disciple_tangmen_dizi", "count": 16 }
     ]
   },
   {
     "id": "lineup_bench_60",
     "name": "压测 60 人",
     "units": [
-      {
-        "unit": "disciple_shaolin_wuseng",
-        "count": 22
-      },
-      {
-        "unit": "disciple_wudang_jiantong",
-        "count": 18
-      },
-      {
-        "unit": "disciple_tangmen_dizi",
-        "count": 20
-      }
+      { "unit": "disciple_shaolin_wuseng", "count": 22 },
+      { "unit": "disciple_wudang_jiantong", "count": 18 },
+      { "unit": "disciple_tangmen_dizi", "count": 20 }
+    ]
+  },
+  {
+    "id": "lineup_demo_skills",
+    "name": "功法演示（7 侠客 + 9 弟子）",
+    "units": [
+      { "unit": "hero_shaolin_luohan", "count": 1 },
+      { "unit": "hero_shaolin_jingang", "count": 1 },
+      { "unit": "hero_wudang_shouzuo", "count": 1 },
+      { "unit": "hero_wudang_qingfeng", "count": 1 },
+      { "unit": "hero_tangmen_anqi", "count": 1 },
+      { "unit": "hero_tangmen_dushi", "count": 1 },
+      { "unit": "hero_free_daoke", "count": 1 },
+      { "unit": "disciple_shaolin_wuseng", "count": 4 },
+      { "unit": "disciple_wudang_jiantong", "count": 2 },
+      { "unit": "disciple_tangmen_dizi", "count": 3 }
     ]
   }
 ]

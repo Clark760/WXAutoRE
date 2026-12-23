@@ -1,0 +1,15 @@
+[
+  {
+    "id": "buff_new_burn",
+    "name": "灼烧",
+    "kind": "debuff",
+    "duration": 4,
+    "glyph": "灼",
+    "color": "#e06030",
+    "tick": {
+      "interval": 1,
+      "type": "internal",
+      "base": 50
+    }
+  }
+]

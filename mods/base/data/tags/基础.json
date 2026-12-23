@@ -10,5 +10,8 @@
   { "id": "skill_knockback", "name": "击退", "kind": "skill" },
   { "id": "skill_sword_qi", "name": "剑气", "kind": "skill" },
   { "id": "skill_hidden_weapon", "name": "暗器", "kind": "skill" },
-  { "id": "skill_heal", "name": "治疗", "kind": "skill" }
+  { "id": "skill_heal", "name": "治疗", "kind": "skill" },
+  { "id": "skill_blade", "name": "刀法", "kind": "skill" },
+  { "id": "skill_sonic", "name": "音功", "kind": "skill" },
+  { "id": "skill_poison", "name": "毒功", "kind": "skill" }
 ]

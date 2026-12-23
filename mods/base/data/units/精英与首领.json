@@ -5,18 +5,8 @@
     "kind": "elite",
     "glyph": "老",
     "color": "#6d1f4f",
-    "stats": {
-      "hp": 1600,
-      "atk": 20,
-      "iat": 70,
-      "def": 45,
-      "idr": 60,
-      "attack_interval": 1.3,
-      "range": 2,
-      "move_interval": 0.6,
-      "crit": 0.05,
-      "alert_radius": 3
-    }
+    "skills": ["skill_cult_shigu", "skill_cult_shehun"],
+    "stats": { "hp": 1600, "atk": 20, "iat": 70, "def": 45, "idr": 60, "attack_interval": 1.3, "range": 2, "move_interval": 0.6, "crit": 0.05, "alert_radius": 3, "mp_max": 80 }
   },
   {
     "id": "enemy_boss_xuedao",
@@ -24,16 +14,8 @@
     "kind": "boss",
     "glyph": "护",
     "color": "#3b0f0f",
-    "stats": {
-      "hp": 6000,
-      "atk": 90,
-      "def": 70,
-      "idr": 60,
-      "attack_interval": 1,
-      "range": 1,
-      "move_interval": 0.6,
-      "crit": 0.05,
-      "alert_radius": 3
-    }
+    "skills": ["skill_boss_xuedaozhan", "skill_boss_kuangbao"],
+    "immune": ["stun", "knockback"],
+    "stats": { "hp": 6000, "atk": 90, "def": 70, "idr": 60, "attack_interval": 1, "range": 1, "move_interval": 0.6, "crit": 0.05, "alert_radius": 3, "mp_max": 100 }
   }
 ]

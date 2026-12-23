@@ -252,6 +252,24 @@ func test_intercept_catches_leaker_but_guard_does_not() -> void:
 			check_eq(sim.breach_count, 0, "迎击：没有漏到城门")
 
 
+## 攻击次数和数据里写的间隔对得上：不因为浮点误差多等一帧，也不会被逻辑帧取整吃掉零头
+func test_attack_interval_is_exact() -> void:
+	for interval in [0.1, 0.2, 0.32, 0.4, 0.45, 0.5, 0.6, 0.91, 1.0, 3.0]:
+		var sim := _sim(_open_rows(), 2)
+		sim.add_unit(_def("tangmen", {"attack_interval": interval}), BattleState.TEAM_ALLY, _at(sim, 7, 8))
+		var e: int = sim.add_unit(_def("bandit", {"hp": 1000000.0, "alert_radius": 0}), BattleState.TEAM_ENEMY, _at(sim, 7, 6))
+		sim.st.move_cd[e] = 1000.0
+		sim.st.attack_cd[e] = 1000.0
+		sim.start()
+		var attacks: int = 0
+		# 第一次攻击在第 1 帧，之后 100 个间隔里应当再打 100 次
+		var ticks: int = 1 + ceili(interval * 1000.0 - 0.01)
+		for k in ticks:
+			sim.tick()
+			attacks += sim.attacks_this_tick
+		check(absi(attacks - 101) <= 1, "间隔 %s 秒，%d 帧里打了 %d 次，应为 101 次" % [interval, ticks, attacks])
+
+
 func test_dead_unit_frees_its_cell() -> void:
 	var sim := _sim(_open_rows(), 2)
 	sim.add_unit(_def("wuseng", {"atk": 9999.0}), BattleState.TEAM_ALLY, _at(sim, 7, 10))

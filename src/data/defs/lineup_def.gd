@@ -17,6 +17,14 @@ func finish(data: GameData, ctx: LoadContext) -> void:
 		if g.unit_def != null and not g.unit_def.is_ally_side():
 			ctx.error("units[%d].unit" % k, "「%s」的种类是 %s，阵容里只能放我方单位（hero / disciple）" % [
 				g.unit, g.unit_def.kind])
+		if g.unit_def != null and g.unit_def.is_combo_hero:
+			# 侠客全局唯一（D-011）
+			if g.count > 1:
+				ctx.error("units[%d].count" % k, "侠客「%s」全局唯一，数量只能是 1" % g.unit)
+			for j in k:
+				if units[j].unit == g.unit:
+					ctx.error("units[%d].unit" % k, "侠客「%s」全局唯一，不能写两次" % g.unit)
+					break
 
 
 func unit_count() -> int:

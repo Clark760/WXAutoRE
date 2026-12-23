@@ -14,6 +14,9 @@ var fatal: bool = false
 ## 需要给人看的全部问题（Array of LoadProblem）：本体的错误、被禁用的 Mod 的错误
 var problems: Array = []
 
+## 状态标签、技能标签各自已经用掉的位数（TagDef.finish 用）
+var _tag_bits: Dictionary = {}
+
 
 func table(type_id: String) -> Dictionary:
 	return tables.get(type_id, {})
@@ -41,6 +44,20 @@ func scenario(id: String) -> ScenarioDef:
 
 func tag(id: String) -> TagDef:
 	return table("tags").get(id)
+
+
+func buff(id: String) -> BuffDef:
+	return table("buffs").get(id)
+
+
+func skill(id: String) -> SkillDef:
+	return table("skills").get(id)
+
+
+func next_tag_bit(kind: String) -> int:
+	var bit: int = _tag_bits.get(kind, 0)
+	_tag_bits[kind] = bit + 1
+	return bit
 
 
 func formulas() -> FormulasDef:

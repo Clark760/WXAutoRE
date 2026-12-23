@@ -1,0 +1,118 @@
+[
+  {
+    "id": "buff_dingshen",
+    "name": "定身",
+    "description": "不能移动。很多功法专打被定身的目标。",
+    "kind": "debuff",
+    "tags": ["status_root"],
+    "duration": 2.5,
+    "control": ["root"],
+    "glyph": "定",
+    "color": "#e0b040"
+  },
+  {
+    "id": "buff_xuanyun",
+    "name": "眩晕",
+    "description": "什么都不能做。",
+    "kind": "debuff",
+    "duration": 1.5,
+    "control": ["stun"],
+    "glyph": "晕",
+    "color": "#f0e070"
+  },
+  {
+    "id": "buff_fengmai",
+    "name": "封脉",
+    "description": "不能放功法，还能普攻和移动。",
+    "kind": "debuff",
+    "duration": 3,
+    "control": ["silence"],
+    "glyph": "封",
+    "color": "#9a7ad0"
+  },
+  {
+    "id": "buff_chaofeng",
+    "name": "嘲讽",
+    "description": "只能去打施加者，死士也会被引开。",
+    "kind": "debuff",
+    "duration": 3,
+    "control": ["taunt"],
+    "glyph": "嘲",
+    "color": "#e07040"
+  },
+  {
+    "id": "buff_pofang",
+    "name": "破防",
+    "description": "两种防御降低三成。",
+    "kind": "debuff",
+    "tags": ["status_armor_break"],
+    "duration": 5,
+    "modifiers": [
+      { "stat": "def", "mult": -0.3 },
+      { "stat": "idr", "mult": -0.3 }
+    ],
+    "glyph": "破",
+    "color": "#d06050"
+  },
+  {
+    "id": "buff_zhongdu",
+    "name": "中毒",
+    "description": "每秒掉血，最多叠 5 层。",
+    "kind": "debuff",
+    "tags": ["status_poison"],
+    "duration": 6,
+    "max_stacks": 5,
+    "tick": { "interval": 1, "effect": "damage", "type": "internal", "base": 8, "scale": "iat", "ratio": 0.12 },
+    "glyph": "毒",
+    "color": "#70c050"
+  },
+  {
+    "id": "buff_biaoji",
+    "name": "标记",
+    "description": "受到的伤害提高两成。",
+    "kind": "debuff",
+    "tags": ["status_mark"],
+    "duration": 6,
+    "modifiers": [
+      { "stat": "damage_taken", "mult": 0.2 }
+    ],
+    "glyph": "标",
+    "color": "#f05050"
+  },
+  {
+    "id": "buff_kuangbao",
+    "name": "狂暴",
+    "description": "攻速和伤害大幅提高，持续到战斗结束。",
+    "kind": "buff",
+    "duration": -1,
+    "modifiers": [
+      { "stat": "attack_speed", "mult": 0.4 },
+      { "stat": "damage_dealt", "mult": 0.25 }
+    ],
+    "glyph": "狂",
+    "color": "#ff5030"
+  },
+  {
+    "id": "buff_tongchou",
+    "name": "同仇",
+    "description": "外功攻击提高，最多叠 3 层。",
+    "kind": "buff",
+    "duration": 8,
+    "max_stacks": 3,
+    "modifiers": [
+      { "stat": "atk", "mult": 0.25 }
+    ],
+    "glyph": "仇",
+    "color": "#ffb040"
+  },
+  {
+    "id": "buff_dujing",
+    "name": "毒经",
+    "description": "对中毒的目标伤害提高。",
+    "kind": "buff",
+    "duration": -1,
+    "modifiers": [
+      { "stat": "damage_dealt", "mult": 0.4, "vs_buff_tag": "status_poison" }
+    ]
+  }
+]

@@ -5,6 +5,8 @@ extends Node2D
 ## - 地图：所有格子画成六边形，画一次。
 ## - 单位：每种单位一个 MultiMeshInstance2D，每帧用 multimesh_set_buffer 一次提交。
 ## - 插值：按"从哪格到哪格、什么时候开始、走多久"线性插值，移动是连续的。
+## - 血条只画受过伤的；会放功法的单位血条下面多一条内力条。
+## - 施法飘字、连线、状态字在 CastLayer。
 ## - 调试叠加（F3）：单位按状态上色，被堵超过 2 秒标红，我方防区画圈。
 
 const HEX_SIZE: float = 16.0
@@ -22,8 +24,12 @@ const STATE_COLORS: Array[Color] = [
 	Color("57c4d8"),  # 回位
 	Color("5a4a3a"),  # 推进
 	Color(0, 0, 0, 0),
+	Color("a05fd0"),  # 施法
+	Color("d85a9a"),  # 被控制
 ]
 const IDLE_COLOR: Color = Color("e0403a")
+const MP_COLOR: Color = Color("4aa3e8")
+const MP_FULL_COLOR: Color = Color("8fe0ff")
 
 var sim: BattleSim
 var overlay: bool = false:
@@ -34,9 +40,13 @@ var overlay: bool = false:
 			_map_layer.queue_redraw()
 
 var _map_layer: MapLayer
+var _cast_layer: CastLayer
 var _atlas: GlyphAtlas
 var _pixel: PackedVector2Array = PackedVector2Array()
+## 每个单位当前画在哪，CastLayer 也用它（同一个数组，不能换掉）
+var _unit_pos: PackedVector2Array = PackedVector2Array()
 var _groups: Array[Dictionary] = []
+## 前 unit_count 个是血条，后 unit_count 个是内力条
 var _hp_node: MultiMeshInstance2D
 var _hp_mm: MultiMesh
 var _hp_buffer: PackedFloat32Array = PackedFloat32Array()
@@ -48,6 +58,9 @@ func _ready() -> void:
 	_atlas = GlyphAtlas.new()
 	add_child(_atlas)
 	_atlas.textures_ready.connect(_apply_textures)
+	_cast_layer = CastLayer.new()
+	_cast_layer.z_index = 10
+	add_child(_cast_layer)
 
 
 func bind(p_sim: BattleSim) -> void:
@@ -81,11 +94,14 @@ func bind(p_sim: BattleSim) -> void:
 		_groups.append({"def": st.defs[d], "node": node, "indices": indices, "buffer": buffer})
 
 	_hp_node = MultiMeshInstance2D.new()
-	_hp_mm = _make_multimesh(st.unit_count)
+	_hp_mm = _make_multimesh(st.unit_count * 2)
 	_hp_node.multimesh = _hp_mm
 	add_child(_hp_node)
-	_hp_buffer.resize(st.unit_count * FLOATS_PER_INSTANCE)
+	_hp_buffer.resize(st.unit_count * 2 * FLOATS_PER_INSTANCE)
 	_hp_buffer.fill(0.0)
+	_unit_pos = PackedVector2Array()
+	_unit_pos.resize(st.unit_count)
+	_cast_layer.setup(sim, _unit_pos, HEX_SIZE * UNIT_SCALE)
 	_atlas.build(st.defs)
 
 
@@ -117,6 +133,10 @@ func update_frame(render_time: float) -> void:
 	var hp: PackedFloat32Array = st.hp
 	var hp_max: PackedFloat32Array = st.hp_max
 	var team: PackedByteArray = st.team
+	var mp: PackedFloat32Array = st.mp
+	var mp_max: PackedFloat32Array = st.mp_max
+	var skill_count: PackedByteArray = st.skill_count
+	var unit_pos: PackedVector2Array = _unit_pos
 	var px: PackedVector2Array = _pixel
 	var hb: PackedFloat32Array = _hp_buffer
 
@@ -131,9 +151,11 @@ func update_frame(render_time: float) -> void:
 			if alive[i] == 0:
 				_write(buf, o, Vector2.ZERO, 0.0, Color(0, 0, 0, 0))
 				_write(hb, i * FLOATS_PER_INSTANCE, Vector2.ZERO, 0.0, Color(0, 0, 0, 0))
+				_write(hb, (st.unit_count + i) * FLOATS_PER_INSTANCE, Vector2.ZERO, 0.0, Color(0, 0, 0, 0))
 				continue
 			var t: float = clampf((render_time - move_start[i]) / maxf(move_dur[i], 0.001), 0.0, 1.0)
 			var pos: Vector2 = px[move_from[i]].lerp(px[cell[i]], t)
+			unit_pos[i] = pos
 			var color := Color.WHITE
 			if overlay:
 				color = STATE_COLORS[state[i]]
@@ -145,25 +167,17 @@ func update_frame(render_time: float) -> void:
 			# 血条：只画受过伤的
 			var ratio: float = hp[i] / hp_max[i]
 			if ratio < 0.999:
-				var bar_color: Color = Color("3bb273") if team[i] == BattleState.TEAM_ALLY else Color("d0453c")
-				var bw: float = size * 0.9
-				var bo: int = i * FLOATS_PER_INSTANCE
-				hb[bo] = bw * ratio
-				hb[bo + 1] = 0.0
-				hb[bo + 2] = 0.0
-				hb[bo + 3] = pos.x - bw * (1.0 - ratio) * 0.5
-				hb[bo + 4] = 0.0
-				hb[bo + 5] = 3.0
-				hb[bo + 6] = 0.0
-				hb[bo + 7] = pos.y - size * 0.62
-				hb[bo + 8] = bar_color.r
-				hb[bo + 9] = bar_color.g
-				hb[bo + 10] = bar_color.b
-				hb[bo + 11] = 1.0
+				_write_bar(hb, i * FLOATS_PER_INSTANCE, pos - Vector2(0.0, size * 0.62), size * 0.9, 3.0, ratio,
+						Color("3bb273") if team[i] == BattleState.TEAM_ALLY else Color("d0453c"))
 			else:
 				_write(hb, i * FLOATS_PER_INSTANCE, Vector2.ZERO, 0.0, Color(0, 0, 0, 0))
+			if skill_count[i] > 0 and mp_max[i] > 0.0:
+				var filled: float = mp[i] / mp_max[i]
+				_write_bar(hb, (st.unit_count + i) * FLOATS_PER_INSTANCE, pos - Vector2(0.0, size * 0.62 - 3.0),
+						size * 0.9, 2.0, filled, MP_FULL_COLOR if filled >= 1.0 else MP_COLOR)
 		RenderingServer.multimesh_set_buffer((g["node"] as MultiMeshInstance2D).multimesh.get_rid(), buf)
 	RenderingServer.multimesh_set_buffer(_hp_mm.get_rid(), hb)
+	_cast_layer.refresh(render_time)
 	if overlay and Engine.get_process_frames() % 15 == 0:
 		_map_layer.queue_redraw()
 
@@ -178,6 +192,23 @@ static func _write(buf: PackedFloat32Array, o: int, pos: Vector2, size: float, c
 	buf[o + 5] = -size
 	buf[o + 6] = 0.0
 	buf[o + 7] = pos.y
+	buf[o + 8] = color.r
+	buf[o + 9] = color.g
+	buf[o + 10] = color.b
+	buf[o + 11] = color.a
+
+
+## 横条：center 是整条的中心，按 ratio 从左往右填
+static func _write_bar(buf: PackedFloat32Array, o: int, center: Vector2, width: float, height: float,
+		ratio: float, color: Color) -> void:
+	buf[o] = width * ratio
+	buf[o + 1] = 0.0
+	buf[o + 2] = 0.0
+	buf[o + 3] = center.x - width * (1.0 - ratio) * 0.5
+	buf[o + 4] = 0.0
+	buf[o + 5] = height
+	buf[o + 6] = 0.0
+	buf[o + 7] = center.y
 	buf[o + 8] = color.r
 	buf[o + 9] = color.g
 	buf[o + 10] = color.b

@@ -50,5 +50,18 @@ func distance(a: int, b: int) -> int:
 	return Hex.distance_qr(cell_q[a], cell_r[a], cell_q[b], cell_r[b])
 
 
+## 两格之间的直线上有没有墙（突进用，按六角格直线插值逐格检查）
+func line_clear(a: int, b: int) -> bool:
+	var n: int = distance(a, b)
+	for k in range(1, n):
+		var t: float = float(k) / n
+		# 加一点偏移，避免正好落在两格边界上时结果来回跳
+		var c: Vector2i = Hex.round_axial(lerpf(cell_q[a], cell_q[b], t) + 0.0001, lerpf(cell_r[a], cell_r[b], t) + 0.0002)
+		var cell: int = cell_at(c.x, c.y)
+		if cell < 0 or cell_type[cell] == CellType.WALL:
+			return false
+	return true
+
+
 func to_pixel(cell: int, size: float) -> Vector2:
 	return Hex.to_pixel(axial(cell), size)

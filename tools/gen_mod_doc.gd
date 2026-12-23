@@ -87,6 +87,8 @@ func build() -> String:
 		lines.append(t.description)
 		lines.append("")
 		_table(t, lines)
+		for v in _variant_sets(t.fields):
+			_variant_section(v, lines)
 		var sample: String = _sample_file(t)
 		if sample != "":
 			lines.append("")
@@ -106,10 +108,53 @@ func _rows(fields: Array, prefix: String, lines: PackedStringArray) -> void:
 		var key: String = prefix + f.key
 		lines.append("| `%s` | %s | %s | %s | %s | %s |" % [
 			key, f.kind_text(), "是" if f.required else "", _default_text(f), f.range_text(), f.description])
+		if f.params_key != "":
+			lines.append("| `%s` | 对象 |  |  |  | %s的参数，有哪些键看上面选了哪一种（见下） |" % [
+				prefix + f.params_key, f.variant_set.title])
 		if f.kind == FieldSpec.Kind.OBJECT:
 			_rows(f.fields, key + ".", lines)
 		elif f.kind == FieldSpec.Kind.LIST:
 			_rows(f.item.fields, key + "[].", lines)
+
+
+## 这些字段里用到的"先写类型名、参数随类型变"的声明：触发器、目标选择器、条件、效果
+func _variant_sets(fields: Array) -> Array:
+	var out: Array = []
+	for f in fields:
+		if f.variant_set != null and not out.has(f.variant_set):
+			out.append(f.variant_set)
+	return out
+
+
+func _variant_section(v: VariantSet, lines: PackedStringArray) -> void:
+	lines.append("")
+	lines.append("### %s（%d 种，类型名写在 `%s`）" % [v.title, v.variants.size(), v.type_key])
+	lines.append("")
+	lines.append(v.description)
+	lines.append("")
+	lines.append("| 类型名 | 说明 | 示例 |")
+	lines.append("|---|---|---|")
+	for spec in v.variants:
+		lines.append("| `%s` | %s | `%s` |" % [spec.name, spec.description, JSON.stringify(spec.example, "", false)])
+	# 参数：完全一样的（比如选择器的过滤参数）合成一行，写明哪些类型能用
+	var rows: Array[String] = []
+	var users: Dictionary = {}
+	for spec in v.variants:
+		for f in spec.fields:
+			var row: String = "%s | %s | %s | %s | %s | %s" % [
+				"`%s`" % f.key, f.kind_text(), "是" if f.required else "", _default_text(f), f.range_text(), f.description]
+			if not users.has(row):
+				users[row] = PackedStringArray()
+				rows.append(row)
+			users[row].append("`%s`" % spec.name)
+	if rows.is_empty():
+		return
+	lines.append("")
+	lines.append("| 参数 | 类型 | 必填 | 默认值 | 取值范围 | 说明 | 哪些能用 |")
+	lines.append("|---|---|---|---|---|---|---|")
+	for row in rows:
+		var names: PackedStringArray = users[row]
+		lines.append("| %s | %s |" % [row, "全部" if names.size() == v.variants.size() else "、".join(names)])
 
 
 func _default_text(f: FieldSpec) -> String:

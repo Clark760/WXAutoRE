@@ -1,0 +1,50 @@
+[
+  {
+    "id": "skill_new_fire",
+    "name": "烈焰掌",
+    "tags": [
+      "skill_palm"
+    ],
+    "trigger": "mp_full",
+    "target": {
+      "selector": "nearest_enemy"
+    },
+    "effects": [
+      {
+        "op": "damage",
+        "type": "internal",
+        "base": 200
+      },
+      {
+        "op": "apply_buff",
+        "buff": "buff_new_burn"
+      }
+    ]
+  },
+  {
+    "id": "skill_wudang_zhuiji",
+    "name": "剑气追击·改",
+    "tags": [
+      "skill_sword_qi"
+    ],
+    "trigger": "ally_cast",
+    "trigger_params": {
+      "skill_tags": [
+        "skill_palm"
+      ],
+      "radius": 4
+    },
+    "target": {
+      "selector": "event_target",
+      "range": 6
+    },
+    "effects": [
+      {
+        "op": "damage",
+        "type": "internal",
+        "base": 300
+      }
+    ],
+    "cooldown": 3
+  }
+]

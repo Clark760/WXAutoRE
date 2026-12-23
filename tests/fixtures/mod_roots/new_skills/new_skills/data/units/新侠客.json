@@ -1,0 +1,23 @@
+[
+  {
+    "id": "hero_new_fire",
+    "name": "烈焰使",
+    "kind": "hero",
+    "glyph": "焰",
+    "color": "#d05030",
+    "skills": [
+      "skill_new_fire"
+    ],
+    "stats": {
+      "hp": 1500,
+      "mp_max": 50,
+      "atk": 30,
+      "iat": 100,
+      "def": 50,
+      "idr": 80,
+      "attack_interval": 1.0,
+      "range": 3,
+      "move_interval": 0.45
+    }
+  }
+]

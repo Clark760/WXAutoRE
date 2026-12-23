@@ -1,0 +1,47 @@
+[
+  {
+    "id": "b_nothing",
+    "name": "什么都不做",
+    "kind": "buff",
+    "duration": 3
+  },
+  {
+    "id": "b_forever_stun",
+    "name": "永久眩晕",
+    "kind": "debuff",
+    "duration": -1,
+    "control": [
+      "stun"
+    ]
+  },
+  {
+    "id": "b_control_typo",
+    "name": "控制拼错",
+    "kind": "debuff",
+    "duration": 3,
+    "control": [
+      "stunn"
+    ]
+  },
+  {
+    "id": "b_speed_add",
+    "name": "攻速写成加法",
+    "kind": "buff",
+    "duration": 3,
+    "modifiers": [
+      {
+        "stat": "attack_speed",
+        "add": 1
+      }
+    ]
+  },
+  {
+    "id": "b_skill_tag",
+    "name": "带了技能标签",
+    "kind": "debuff",
+    "duration": 3,
+    "tags": [
+      "skill_palm"
+    ]
+  }
+]

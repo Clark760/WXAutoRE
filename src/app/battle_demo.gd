@@ -2,12 +2,14 @@ extends Node2D
 
 ## 演示场景：加载本体和玩家 Mod，跑数据里的调试场景（B1～B4）并实时显示。
 ## 本体数据有错时不进战斗，只把全部错误列在屏幕上（设计文档 8.2 的报错策略）。
-## 按键：数字键切场景 · 空格暂停 · Q/E 倍速 · F3 调试叠加 · R 重开 · WASD/方向键/中键拖动平移 · 滚轮缩放
+## 按键：数字键切场景 · 空格暂停 · Q/E 倍速 · F3 调试叠加 · F4 施法诊断 · R 重开 · WASD/方向键/中键拖动平移 · 滚轮缩放
 ## 命令行（godot 参数后加 --）：
 ##   --scenario=B2          开局场景（名称或 id）
 ##   --bench                窗口压测：记录帧耗时，战斗结束或 90 秒后打印结果并退出
 ##   --screenshot=路径 --shot-at=秒   运行到指定秒数（真实时间）截图并保存
+##   --shot-battle=秒       同上，按战斗时间算（同一个种子每次截到同一刻）；战斗提前结束就在结束时截
 ##   --overlay              开局就打开调试叠加
+##   --diagnose             开局就打开施法诊断
 ##   --switch=B1@8          运行到第 8 秒（真实时间）切换到 B1，用来检查切换场景后的画面
 
 const TICK: float = BattleSim.TICK
@@ -27,6 +29,7 @@ var view: BattleView
 var camera: Camera2D
 var hud: Label
 var help: Label
+var diagnosis: SkillDiagnosis
 
 var _tick_ms: PackedFloat64Array = PackedFloat64Array()
 var _dragging: bool = false
@@ -39,8 +42,10 @@ var _bench_contact_tick: int = -1
 var _bench_metrics: BattleMetrics
 var _screenshot_path: String = ""
 var _shot_at: float = -1.0
+var _shot_battle: float = INF
 var _shot_done: bool = false
 var _start_overlay: bool = false
+var _start_diagnose: bool = false
 var _elapsed: float = 0.0
 var _switch_to: String = ""
 var _switch_at: float = -1.0
@@ -56,8 +61,13 @@ func _ready() -> void:
 			_screenshot_path = arg.substr(13)
 		elif arg.begins_with("--shot-at="):
 			_shot_at = float(arg.substr(10))
+		elif arg.begins_with("--shot-battle="):
+			_shot_at = INF
+			_shot_battle = float(arg.substr(14))
 		elif arg == "--overlay":
 			_start_overlay = true
+		elif arg == "--diagnose":
+			_start_diagnose = true
 		elif arg.begins_with("--switch="):
 			var parts: PackedStringArray = arg.substr(9).split("@")
 			_switch_to = parts[0]
@@ -83,6 +93,8 @@ func _ready() -> void:
 	help.add_theme_color_override("font_outline_color", Color("1a1714"))
 	help.add_theme_constant_override("outline_size", 6)
 	layer.add_child(help)
+	diagnosis = SkillDiagnosis.new()
+	layer.add_child(diagnosis)
 	get_viewport().size_changed.connect(_layout_help)
 
 	data = ModLoader.load_game_data()
@@ -94,12 +106,13 @@ func _ready() -> void:
 	var keys: PackedStringArray = PackedStringArray()
 	for k in data.scenarios_sorted().size():
 		keys.append("%d=%s" % [k + 1, data.scenarios_sorted()[k].name])
-	help.text = "数字键切场景（%s）· 空格暂停 · Q/E 倍速 · F3 调试叠加 · R 重开 · WASD/中键平移 · 滚轮缩放\n%s" % [
+	help.text = "数字键切场景（%s）· 空格暂停 · Q/E 倍速 · F3 调试叠加 · F4 施法诊断 · R 重开 · WASD/中键平移 · 滚轮缩放\n%s" % [
 		" ".join(keys), _mods_line()]
 	_layout_help()
 
 	_load(scenario_key)
 	view.overlay = _start_overlay
+	diagnosis.visible = _start_diagnose
 
 
 ## 本体数据有错：不进战斗，把错误列出来
@@ -135,6 +148,7 @@ func _load(key: String) -> void:
 	acc = 0.0
 	_tick_ms.clear()
 	view.bind(sim)
+	diagnosis.bind(sim)
 	_fit_camera()
 
 
@@ -179,7 +193,8 @@ func _process(delta: float) -> void:
 	if _switch_to != "" and _elapsed >= _switch_at:
 		_load(_switch_to)
 		_switch_to = ""
-	if _screenshot_path != "" and not _shot_done and _elapsed >= _shot_at:
+	if _screenshot_path != "" and not _shot_done and (_elapsed >= _shot_at or sim.time >= _shot_battle \
+			or (_shot_battle < INF and not sim.is_running())):
 		_shot_done = true
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(_screenshot_path)
@@ -204,10 +219,12 @@ func _update_hud() -> void:
 			result = " · 城门失守"
 		BattleSim.Outcome.LOSS_DEADLOCK:
 			result = " · 死锁"
-	hud.text = "%s %s%s\n战斗 %.1f 秒 · ×%d%s · 我方 %d · 敌方 %d · 城门被踏 %d\n逻辑帧 最近 100 帧：均值 %.2fms · 最大 %.2fms · FPS %d%s" % [
+	hud.text = "%s %s%s\n战斗 %.1f 秒 · ×%d%s · 我方 %d · 敌方 %d · 城门被踏 %d\n功法 施放 %d 次 · 连携 %d 次 · 无效 %d 次\n逻辑帧 最近 100 帧：均值 %.2fms · 最大 %.2fms · FPS %d%s" % [
 		scenario.name, scenario.description, result,
 		sim.time, int(SPEEDS[speed_index]), " · 暂停" if paused else "",
 		st.alive_count[BattleState.TEAM_ALLY], st.alive_count[BattleState.TEAM_ENEMY], sim.breach_count,
+		sim.skills.total(BattleSkills.Stat.DONE), sim.skills.total(BattleSkills.Stat.COMBO),
+		sim.skills.total(BattleSkills.Stat.INVALID),
 		avg, mx, Engine.get_frames_per_second(), " · 调试叠加" if view.overlay else ""]
 
 
@@ -240,6 +257,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				speed_index = mini(SPEEDS.size() - 1, speed_index + 1)
 			KEY_F3:
 				view.overlay = not view.overlay
+			KEY_F4:
+				diagnosis.visible = not diagnosis.visible
 			KEY_R:
 				_load(scenario.id)
 	elif event is InputEventMouseButton:

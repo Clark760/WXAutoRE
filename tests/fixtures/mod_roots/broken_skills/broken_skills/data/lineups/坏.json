@@ -1,0 +1,12 @@
+[
+  {
+    "id": "l_two_heroes",
+    "name": "重复侠客",
+    "units": [
+      {
+        "unit": "hero_shaolin_luohan",
+        "count": 2
+      }
+    ]
+  }
+]

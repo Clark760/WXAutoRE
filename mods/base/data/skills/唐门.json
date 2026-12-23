@@ -1,0 +1,49 @@
+[
+  {
+    "id": "skill_tangmen_poxue",
+    "name": "破穴钉",
+    "description": "只打被定身的敌人，威力极大；没有被定身的目标就攥着不放。",
+    "tags": ["skill_hidden_weapon"],
+    "trigger": "mp_full",
+    "target": { "selector": "closest_to_gate_enemy", "range": 6, "with_buff_tag": "status_root" },
+    "effects": [
+      { "op": "damage", "type": "external", "base": 150, "ratio": 3.5 }
+    ]
+  },
+  {
+    "id": "skill_tangmen_fengxue",
+    "name": "封穴针",
+    "description": "普攻有机会把目标定住。",
+    "tags": ["skill_hidden_weapon"],
+    "trigger": "attack_hit",
+    "trigger_params": { "chance": 0.25 },
+    "target": { "selector": "event_target" },
+    "effects": [
+      { "op": "apply_buff", "buff": "buff_dingshen" }
+    ],
+    "cooldown": 4
+  },
+  {
+    "id": "skill_tangmen_duwu",
+    "name": "毒雾",
+    "description": "在人最多的地方放毒。",
+    "tags": ["skill_poison"],
+    "trigger": "mp_full",
+    "target": { "selector": "densest_enemies", "range": 5, "radius": 2, "min_count": 3 },
+    "effects": [
+      { "op": "damage", "type": "internal", "base": 20, "ratio": 0.4 },
+      { "op": "apply_buff", "buff": "buff_zhongdu", "stacks": 2 }
+    ],
+    "cast_time": 0.3
+  },
+  {
+    "id": "skill_tangmen_dujing",
+    "name": "毒经",
+    "description": "开战起，对中毒的目标伤害提高。",
+    "trigger": "combat_start",
+    "target": { "selector": "self" },
+    "effects": [
+      { "op": "apply_buff", "buff": "buff_dujing" }
+    ]
+  }
+]

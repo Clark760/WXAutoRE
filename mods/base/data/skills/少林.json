@@ -1,0 +1,53 @@
+[
+  {
+    "id": "skill_shaolin_fumozhang",
+    "name": "伏魔掌",
+    "description": "一掌打退目标并定身。伤害不高，主要是给队友创造机会。",
+    "tags": ["skill_palm", "skill_knockback"],
+    "trigger": "mp_full",
+    "target": { "selector": "attack_target" },
+    "effects": [
+      { "op": "damage", "type": "external", "base": 40, "ratio": 0.8 },
+      { "op": "knockback", "distance": 2 },
+      { "op": "apply_buff", "buff": "buff_dingshen" }
+    ]
+  },
+  {
+    "id": "skill_shaolin_jinzhongzhao",
+    "name": "金钟罩",
+    "description": "气血过半时护住自己。",
+    "trigger": "hp_below",
+    "trigger_params": { "ratio": 0.5 },
+    "target": { "selector": "self" },
+    "effects": [
+      { "op": "shield", "base": 500, "ratio": 4.0, "scale": "atk", "duration": 10 }
+    ]
+  },
+  {
+    "id": "skill_shaolin_shizihou",
+    "name": "狮子吼",
+    "description": "把目标周围的敌人都引到自己身上，冲城门的死士也会被引开。",
+    "tags": ["skill_sonic"],
+    "trigger": "mp_full",
+    "target": { "selector": "enemies_around_target", "radius": 2, "min_count": 2 },
+    "conditions": [
+      { "type": "self_hp_above", "ratio": 0.25 }
+    ],
+    "effects": [
+      { "op": "apply_buff", "buff": "buff_chaofeng" },
+      { "op": "damage", "type": "internal", "base": 40, "ratio": 0.6 }
+    ]
+  },
+  {
+    "id": "skill_shaolin_numu",
+    "name": "怒目",
+    "description": "身边有同伴倒下时外功攻击提高。",
+    "trigger": "ally_died",
+    "trigger_params": { "radius": 4 },
+    "target": { "selector": "self" },
+    "effects": [
+      { "op": "apply_buff", "buff": "buff_tongchou" }
+    ],
+    "cooldown": 2
+  }
+]

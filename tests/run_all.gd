@@ -1,19 +1,21 @@
 extends SceneTree
 
 ## 跑全部单元测试和场景测试：godot --headless --path . --script res://tests/run_all.gd
+## 后面加 -- 文件名（可以写多个，不带 .gd）只跑指定的几个文件，可以同时开几个进程各跑一部分。
 ## 任一测试失败，退出码为 1。
 
 const DIRS: PackedStringArray = ["res://tests/unit", "res://tests/scenario"]
 
 
 func _initialize() -> void:
+	var only: PackedStringArray = OS.get_cmdline_user_args()
 	var total: int = 0
 	var failed: int = 0
 	for dir in DIRS:
 		var files: PackedStringArray = DirAccess.get_files_at(dir)
 		files.sort()
 		for file in files:
-			if not file.ends_with(".gd"):
+			if not file.ends_with(".gd") or (not only.is_empty() and not only.has(file.get_basename())):
 				continue
 			var script: Script = load(dir + "/" + file)
 			var suite: TestCase = script.new()

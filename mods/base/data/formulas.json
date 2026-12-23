@@ -2,5 +2,8 @@
   "damage_base": 100,
   "damage_random_min": 0.95,
   "damage_random_max": 1.05,
-  "crit_multiplier": 1.5
+  "crit_multiplier": 1.5,
+  "mp_per_attack": 10,
+  "mp_per_hit": 5,
+  "support_enemy_radius": 6
 }
