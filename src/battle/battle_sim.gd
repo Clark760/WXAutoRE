@@ -38,6 +38,7 @@ var enemy_ai: EnemyAI = EnemyAI.new()
 var buffs: BattleBuffs = BattleBuffs.new()
 var skills: BattleSkills = BattleSkills.new()
 var events: BattleEvents = BattleEvents.new()
+var stats: BattleStats = BattleStats.new()
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 ## 压测时挂上，平时为空。
 var metrics: BattleMetrics = null
@@ -79,6 +80,7 @@ func setup(p_map: BattleMap, capacity: int, seed_value: int, formulas: FormulasD
 	st.setup(map, capacity)
 	buffs.setup(st)
 	skills.setup(capacity)
+	stats.setup(capacity)
 	rng.seed = seed_value
 	gate_field.setup(map, map.walk_enemy)
 	gate_field.build(map.gate_cells, map.gate_cells.size(), st.occupant, st.team, -1)
@@ -93,6 +95,8 @@ func add_unit(d: UnitDef, team: int, cell: int, extra_skills: Array = []) -> int
 	var i: int = st.add_unit(d, team, cell)
 	if i >= 0:
 		skills.add_unit(st, i, d.skill_defs + extra_skills)
+		for k in d.skill_defs.size() + extra_skills.size():
+			stats.add_skill()
 	return i
 
 
@@ -198,23 +202,25 @@ func attack(i: int, t: int) -> void:
 
 
 ## 功法伤害：和普攻同一个公式，攻击换成功法的威力
-func skill_damage(i: int, t: int, power: float, internal: bool, depth: int) -> void:
-	hurt(t, _roll_damage(i, t, power, internal), i, depth)
+func skill_damage(i: int, t: int, power: float, internal: bool, depth: int, skill: int = -1) -> void:
+	hurt(t, _roll_damage(i, t, power, internal), i, depth, skill)
 
 
 ## 持续伤害：吃防御和减伤，不随机、不暴击、不回内力，也不算"挨打"（不会惹怒普通敌人）
-func dot_damage(t: int, power: float, internal: bool, source: int) -> void:
+func dot_damage(t: int, power: float, internal: bool, source: int, skill: int = -1) -> void:
 	var defense: float = st.def_int[t] if internal else st.def_ext[t]
 	st.hurt_by[t] = source
 	st.hurt_depth[t] = 0
-	_lose_hp(t, power * damage_base / (damage_base + defense) * st.damage_taken[t])
+	_lose_hp(t, power * damage_base / (damage_base + defense) * st.damage_taken[t], source, skill)
 
 
-## 直接伤害的统一入口。depth：属于第几层连锁（普攻是 0）。
-func hurt(t: int, damage: float, source: int, depth: int) -> void:
+## 直接伤害的统一入口。depth：属于第几层连锁（普攻是 0）；skill：出自哪个功法，-1 = 普攻（记战报用）。
+func hurt(t: int, damage: float, source: int, depth: int, skill: int = -1) -> void:
 	st.hurt_by[t] = source
 	st.hurt_depth[t] = depth
-	_lose_hp(t, damage)
+	_lose_hp(t, damage, source, skill)
+	if skill >= 0:
+		stats.skill_at[t] = time
 	st.hit_time[t] = time
 	if st.team[t] == TEAM_ENEMY:
 		st.last_attacker[t] = source
@@ -223,13 +229,23 @@ func hurt(t: int, damage: float, source: int, depth: int) -> void:
 		gain_mp(t, mp_per_hit)
 
 
-## 返回实际回了多少
-func heal(t: int, amount: float) -> float:
+## 返回实际回了多少。source、skill：谁用哪个功法治的（记战报用）
+func heal(t: int, amount: float, source: int = -1, skill: int = -1) -> float:
 	var before: float = st.hp[t]
 	if before <= 0.0:
 		return 0.0
 	st.hp[t] = minf(st.hp_max[t], before + amount * st.heal_taken[t])
-	return st.hp[t] - before
+	var gained: float = st.hp[t] - before
+	stats.add_heal(source, t, gained, skill)
+	return gained
+
+
+## i 用功法 skill 给 t 套上护盾，盖掉原来的
+func give_shield(i: int, t: int, amount: float, seconds: float, skill: int) -> void:
+	st.shield[t] = amount
+	st.shield_until[t] = time + seconds
+	stats.shield_by[t] = i
+	stats.shield_skill[t] = skill
 
 
 func gain_mp(i: int, amount: float) -> void:
@@ -324,6 +340,7 @@ func _roll_damage(i: int, t: int, power: float, internal: bool) -> float:
 			* rng.randf_range(damage_random_min, damage_random_max)
 	if rng.randf() < st.crit[i]:
 		dmg *= crit_multiplier
+		stats.crit_at[t] = time
 	var dealt: float = st.damage_dealt[i]
 	if (st.vs_mask[i] & st.tag_mask[t]) != 0:
 		dealt += buffs.bonus_vs(i, t)
@@ -331,7 +348,8 @@ func _roll_damage(i: int, t: int, power: float, internal: bool) -> float:
 
 
 ## 先扣护盾，再扣气血
-func _lose_hp(t: int, damage: float) -> void:
+func _lose_hp(t: int, damage: float, source: int, skill: int) -> void:
+	var real: float = 0.0
 	if st.shield[t] > 0.0:
 		if time >= st.shield_until[t]:
 			st.shield[t] = 0.0
@@ -339,7 +357,14 @@ func _lose_hp(t: int, damage: float) -> void:
 			var absorbed: float = minf(st.shield[t], damage)
 			st.shield[t] -= absorbed
 			damage -= absorbed
-	st.hp[t] -= damage
+			real = absorbed
+			stats.add_absorb(t, absorbed)
+	var before: float = st.hp[t]
+	st.hp[t] = before - damage
+	if before > 0.0:
+		real += minf(before, damage)
+	# 自损（血祭）不算打出的伤害
+	stats.add_damage(source if source >= 0 and st.team[source] != st.team[t] else -1, t, real, skill)
 
 
 func _build_dynamic_field(mover_team: int) -> void:
@@ -370,9 +395,18 @@ func _resolve_deaths() -> void:
 			if st.occupant[st.cell[i]] == i:
 				st.occupant[st.cell[i]] = -1
 			set_target(i, -1)
+			_record_death(i)
 			skills.on_death(i)
 			buffs.clear(i)
 			st.alive_count[st.team[i]] -= 1
+
+
+func _record_death(i: int) -> void:
+	var killer: int = st.hurt_by[i]
+	stats.died_at[i] = time
+	if killer >= 0 and st.team[killer] != st.team[i]:
+		stats.kills[killer] += 1
+	events.push(BattleEvents.Type.DEATH, i, killer, stats.last_skill[i], time)
 
 
 func _check_end() -> void:

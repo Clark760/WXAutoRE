@@ -1,7 +1,8 @@
 class_name MapLayer
 extends Node2D
 
-## 战场地图层：所有格子画成六边形，画一次；调试叠加时额外画出我方防区。
+## 战场地图层：所有格子拼成一个网格，一次画完；调试叠加时额外画出我方防区。
+## 不能一格一格地画多边形：第 6 关 1632 格就是 1632 条绘制指令，画面每刷新一次、每多一个小窗都要全部重走一遍（一遍约 3.5ms）。
 ## 需要的数值都通过 setup() 传进来，不反向引用 BattleView，避免某些 Godot 版本解析全局类时循环依赖。
 
 ## 按 BattleMap.CellType 的顺序：空地、墙、出生区、部署区、城门
@@ -21,7 +22,7 @@ var _map: BattleMap
 var _sim: BattleSim
 var _pixel: PackedVector2Array = PackedVector2Array()
 var _hex_size: float = 16.0
-var _corners: PackedVector2Array = PackedVector2Array()
+var _mesh: ArrayMesh
 
 
 ## 每个格子中心的像素位置
@@ -46,25 +47,39 @@ func setup(map: BattleMap, pixel: PackedVector2Array, hex_size: float, sim: Batt
 	_sim = sim
 	_pixel = pixel
 	_hex_size = hex_size
-	_corners.resize(6)
-	var r: float = hex_size * 0.96
-	for k in 6:
-		var a: float = deg_to_rad(60.0 * k - 30.0)
-		_corners[k] = Vector2(cos(a), sin(a)) * r
+	_mesh = _build_mesh(map, pixel, hex_size * 0.96)
 	queue_redraw()
+
+
+## 每格 6 个顶点、4 个三角形
+static func _build_mesh(map: BattleMap, pixel: PackedVector2Array, radius: float) -> ArrayMesh:
+	var corners := PackedVector2Array()
+	for k in 6:
+		corners.append(Vector2.from_angle(deg_to_rad(60.0 * k - 30.0)) * radius)
+	var points := PackedVector2Array()
+	var colors := PackedColorArray()
+	var indices := PackedInt32Array()
+	for c in map.cell_count:
+		var first: int = points.size()
+		for k in 6:
+			points.append(pixel[c] + corners[k])
+			colors.append(CELL_COLORS[map.cell_type[c]])
+		for k in range(1, 5):
+			indices.append_array([first, first + k, first + k + 1])
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
 
 
 func _draw() -> void:
 	if _map == null:
 		return
-	var map: BattleMap = _map
-	var poly := PackedVector2Array()
-	poly.resize(6)
-	for c in map.cell_count:
-		var p: Vector2 = _pixel[c]
-		for k in 6:
-			poly[k] = p + _corners[k]
-		draw_colored_polygon(poly, CELL_COLORS[map.cell_type[c]])
+	draw_mesh(_mesh, null)
 	if not overlay or _sim == null:
 		return
 	# 调试：我方防区

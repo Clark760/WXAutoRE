@@ -29,7 +29,7 @@ func show_unit(d: UnitDef, owned: Array) -> void:
 	head.add_child(UiKit.icon(_atlas.texture_for(d), 44))
 	var title: VBoxContainer = UiKit.vbox(0)
 	title.add_child(UiKit.label(d.name, 20, UiKit.star_color(d.star) if d.star > 0 else UiKit.PAPER))
-	title.add_child(UiKit.label(_subtitle(d), 13, UiKit.DIM))
+	title.add_child(UiKit.label(kind_line(d), 13, UiKit.DIM))
 	head.add_child(title)
 	_body.add_child(head)
 	if d.description != "":
@@ -60,7 +60,8 @@ func forget() -> void:
 	_shown = null
 
 
-static func _subtitle(d: UnitDef) -> String:
+## 一行说明是什么人：星级、门派、种类
+static func kind_line(d: UnitDef) -> String:
 	var parts := PackedStringArray()
 	if d.star > 0:
 		parts.append(UiKit.stars(d.star))

@@ -6,13 +6,18 @@ extends Node2D
 ## - 单位：每种单位一个 MultiMeshInstance2D，每帧用 multimesh_set_buffer 一次提交。
 ## - 插值：按"从哪格到哪格、什么时候开始、走多久"线性插值，移动是连续的。
 ## - 血条只画受过伤的；会放功法的单位血条下面多一条内力条。
-## - 施法飘字、连线、状态字在 CastLayer。
+## - 施法飘字、连线、状态字在 CastLayer，伤害数字在 DamageLayer，点中和编组的标记在 UnitMarks。
+##   这几层字号按主镜头算，画中画的小窗不画它们（见 LaneWindows）。
 ## - 调试叠加（F3）：单位按状态上色，被堵超过 2 秒标红，我方防区画圈。
 
 const HEX_SIZE: float = 16.0
 const UNIT_SCALE: float = 1.55
 const HERO_SCALE: float = 2.1
 const HIT_FLASH_SECONDS: float = 0.15
+## 只在主画面里画的几层放在这个可见层上
+const MAIN_ONLY_LAYER: int = 2
+## 点单位时，离棋子中心多远以内算点中（格子半径的倍数）
+const PICK_RADIUS: float = 1.25
 ## 每个实例 12 个浮点：Transform2D 8 个（x.x, y.x, 0, origin.x, x.y, y.y, 0, origin.y）+ 颜色 4 个
 const FLOATS_PER_INSTANCE: int = 12
 
@@ -41,6 +46,8 @@ var overlay: bool = false:
 
 var _map_layer: MapLayer
 var _cast_layer: CastLayer
+var damage_layer: DamageLayer
+var marks: UnitMarks
 ## 棋子贴图；外面可以在加进场景树之前换成共用的一份
 var atlas: GlyphAtlas
 var _pixel: PackedVector2Array = PackedVector2Array()
@@ -60,9 +67,13 @@ func _ready() -> void:
 		atlas = GlyphAtlas.new()
 		add_child(atlas)
 	atlas.textures_ready.connect(_apply_textures)
+	marks = UnitMarks.new()
 	_cast_layer = CastLayer.new()
-	_cast_layer.z_index = 10
-	add_child(_cast_layer)
+	damage_layer = DamageLayer.new()
+	for layer: Node2D in [marks, _cast_layer, damage_layer]:
+		layer.z_index = 10
+		layer.visibility_layer = MAIN_ONLY_LAYER
+		add_child(layer)
 
 
 func bind(p_sim: BattleSim) -> void:
@@ -102,6 +113,8 @@ func bind(p_sim: BattleSim) -> void:
 	_unit_pos = PackedVector2Array()
 	_unit_pos.resize(st.unit_count)
 	_cast_layer.setup(sim, _unit_pos, HEX_SIZE * UNIT_SCALE)
+	damage_layer.setup(sim, _unit_pos, HEX_SIZE * UNIT_SCALE)
+	marks.setup(sim, _unit_pos, _pixel, HEX_SIZE)
 	atlas.build(st.defs)
 
 
@@ -113,6 +126,26 @@ func _discard(node: Node) -> void:
 ## 单位这一帧画在哪
 func unit_position(unit: int) -> Vector2:
 	return _unit_pos[unit]
+
+
+## 战场上这一点是哪个活着的单位，没有是 -1
+func unit_at(at: Vector2) -> int:
+	var best: int = -1
+	var best_d: float = HEX_SIZE * PICK_RADIUS
+	for i in _unit_pos.size():
+		if sim.st.alive[i] == 1 and _unit_pos[i].distance_to(at) < best_d:
+			best = i
+			best_d = _unit_pos[i].distance_to(at)
+	return best
+
+
+## 屏幕坐标 → 战场坐标
+func from_screen(at: Vector2) -> Vector2:
+	return get_global_transform_with_canvas().affine_inverse() * at
+
+
+func to_screen(at: Vector2) -> Vector2:
+	return get_global_transform_with_canvas() * at
 
 
 func map_size() -> Vector2:
@@ -180,6 +213,8 @@ func update_frame(render_time: float) -> void:
 		RenderingServer.multimesh_set_buffer((g["node"] as MultiMeshInstance2D).multimesh.get_rid(), buf)
 	RenderingServer.multimesh_set_buffer(_hp_mm.get_rid(), hb)
 	_cast_layer.refresh(render_time)
+	damage_layer.refresh(render_time)
+	marks.queue_redraw()
 	if overlay and Engine.get_process_frames() % 15 == 0:
 		_map_layer.queue_redraw()
 

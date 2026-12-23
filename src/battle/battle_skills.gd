@@ -333,22 +333,25 @@ func _interrupt(i: int) -> void:
 func _execute(k: int, targets: PackedInt32Array, depth: int, combo: bool) -> void:
 	var i: int = owner[k]
 	var d: SkillDef = defs[k]
-	if not d.quiet:
-		sim.events.push(BattleEvents.Type.CAST, i, targets[0], k, sim.time)
-		for t in targets:
-			sim.events.push(BattleEvents.Type.HIT, i, t, k, sim.time)
+	var damage_before: float = sim.stats.skill_damage[k]
+	var heal_before: float = sim.stats.skill_heal[k]
 	var worked: bool = false
 	for e: EffectDef in d.effects:
 		for t in targets:
 			# 前一个效果可能已经把目标打死，或者让后一个效果没有意义
 			if st.hp[t] > 0.0 and _effect_ok(i, t, e):
-				_apply(i, t, e, depth)
+				_apply(i, t, e, depth, k)
 				worked = true
 			if e.code == EffectDef.Type.DASH_TO_TARGET:
 				break
 	_count(k, Stat.DONE)
 	if not worked:
 		_count(k, Stat.INVALID)
+	if not d.quiet:
+		sim.events.push(BattleEvents.Type.CAST, i, targets[0], k, sim.time,
+				sim.stats.skill_damage[k] - damage_before, sim.stats.skill_heal[k] - heal_before, targets.size())
+		for t in targets:
+			sim.events.push(BattleEvents.Type.HIT, i, t, k, sim.time)
 	# 连携放出的功法不再引出连携；只有侠客能引出
 	if not combo and d.tag_mask != 0 and (st.flags[i] & BattleState.FLAG_COMBO) != 0 and not _combo_listeners.is_empty():
 		_casts.append_array(PackedInt32Array([i, k, targets[0], depth]))
@@ -527,17 +530,16 @@ func _effect_ok(i: int, t: int, e: EffectDef) -> bool:
 	return false
 
 
-func _apply(i: int, t: int, e: EffectDef, depth: int) -> void:
+func _apply(i: int, t: int, e: EffectDef, depth: int, k: int) -> void:
 	match e.code:
 		EffectDef.Type.DAMAGE:
-			sim.skill_damage(i, t, _power(i, e), e.is_internal, depth)
+			sim.skill_damage(i, t, _power(i, e), e.is_internal, depth, k)
 		EffectDef.Type.HEAL:
-			sim.heal(t, _power(i, e))
+			sim.heal(t, _power(i, e), i, k)
 		EffectDef.Type.SHIELD:
-			st.shield[t] = _power(i, e)
-			st.shield_until[t] = sim.time + e.duration
+			sim.give_shield(i, t, _power(i, e), e.duration, k)
 		EffectDef.Type.APPLY_BUFF:
-			buffs.apply(t, e.buff_def, i, e.stacks, sim.time)
+			buffs.apply(t, e.buff_def, i, e.stacks, sim.time, k)
 		EffectDef.Type.REMOVE_BUFF:
 			buffs.remove(t, e.buff_kind == "debuff", e.buff_mask, e.count)
 		EffectDef.Type.MP_CHANGE:

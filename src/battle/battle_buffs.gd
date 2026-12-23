@@ -11,6 +11,8 @@ var st: BattleState
 
 var def: Array[BuffDef] = []
 var source: PackedInt32Array = PackedInt32Array()
+## 出自哪个功法（BattleSkills 的下标），-1 = 门派联动给的
+var skill: PackedInt32Array = PackedInt32Array()
 var stacks: PackedInt32Array = PackedInt32Array()
 ## 到期时刻；-1 = 持续到战斗结束
 var until: PackedFloat32Array = PackedFloat32Array()
@@ -51,7 +53,7 @@ func can_apply(t: int, d: BuffDef, now: float) -> bool:
 	return d.duration >= 0.0 and until[b] - now <= d.duration * 0.5
 
 
-func apply(t: int, d: BuffDef, from: int, count: int, now: float) -> void:
+func apply(t: int, d: BuffDef, from: int, count: int, now: float, from_skill: int = -1) -> void:
 	var b: int = find(t, d)
 	if b < 0:
 		b = _alloc(d)
@@ -62,6 +64,7 @@ func apply(t: int, d: BuffDef, from: int, count: int, now: float) -> void:
 	else:
 		stacks[b] = mini(stacks[b] + count, d.max_stacks)
 	source[b] = from
+	skill[b] = from_skill
 	until[b] = now + d.duration if d.duration >= 0.0 else -1.0
 	if d.tick_interval > 0.0:
 		power[b] = d.tick_base + d.tick_ratio * (st.iat[from] if d.tick_scale == "iat" else st.atk[from])
@@ -121,9 +124,9 @@ func update(sim: BattleSim) -> void:
 			if d.tick_interval > 0.0 and now >= next_tick[b]:
 				next_tick[b] += d.tick_interval
 				if d.tick_effect == "heal":
-					sim.heal(i, power[b] * stacks[b])
+					sim.heal(i, power[b] * stacks[b], source[b], skill[b])
 				else:
-					sim.dot_damage(i, power[b] * stacks[b], d.tick_type == "internal", source[b])
+					sim.dot_damage(i, power[b] * stacks[b], d.tick_type == "internal", source[b], skill[b])
 			if until[b] >= 0.0 and now >= until[b]:
 				_unlink(i, prev, b)
 				changed = true
@@ -214,6 +217,7 @@ func _alloc(d: BuffDef) -> int:
 		return b
 	def.append(d)
 	source.append(-1)
+	skill.append(-1)
 	stacks.append(0)
 	until.append(0.0)
 	next_tick.append(0.0)

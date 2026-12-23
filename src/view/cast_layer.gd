@@ -16,7 +16,6 @@ const ALLY_COLOR: Color = Color("ffe9a8")
 const ENEMY_COLOR: Color = Color("ff9d8a")
 const COMBO_COLOR: Color = Color("ffc933")
 const FAIL_COLOR: Color = Color("b9b2a6")
-const OUTLINE_COLOR: Color = Color("1a1714")
 
 var _sim: BattleSim
 ## 每个单位当前画在哪（BattleView 每帧更新，阵亡后停在最后的位置）
@@ -29,13 +28,7 @@ var _seq: int = 0
 var _popups: Array[Array] = []
 ## 每条：[起点单位, 终点单位, 颜色, 开始时间, 持续多久, 线宽]
 var _lines: Array[Array] = []
-## 字体必须由节点持有，见 GlyphPainter
-var _font: SystemFont = SystemFont.new()
-
-
-func _init() -> void:
-	_font.font_names = PackedStringArray(["Microsoft YaHei", "Noto Sans CJK SC", "SimHei"])
-	_font.font_weight = 700
+var _text: MapText = MapText.new()
 
 
 func setup(sim: BattleSim, pos: PackedVector2Array, unit_size: float) -> void:
@@ -94,7 +87,7 @@ func _line(from: int, to: int, color: Color, born: float, seconds: float, width:
 func _draw() -> void:
 	if _sim == null:
 		return
-	var zoom: float = maxf(0.05, get_global_transform_with_canvas().get_scale().x)
+	var zoom: float = MapText.zoom_of(self)
 	for l in _lines:
 		var color: Color = l[2]
 		color.a = 1.0 - (_now - l[3]) / l[4]
@@ -106,7 +99,7 @@ func _draw() -> void:
 		var at: Vector2 = _pos[p[1]] - Vector2(0.0, _unit_size * 1.0 + (10.0 + 22.0 * t + 19.0 * p[4]) / zoom)
 		var color: Color = p[2]
 		color.a = 1.0 - maxf(0.0, t - 0.6) / 0.4
-		_text(p[0], at, size, color, zoom)
+		_text.draw(self, p[0], at, size, color, zoom)
 
 
 ## 头上的状态字，每个单位最多 3 个
@@ -123,16 +116,6 @@ func _draw_buff_glyphs(zoom: float) -> void:
 		while b >= 0 and shown < MAX_BUFF_GLYPHS:
 			var d: BuffDef = buffs.def[b]
 			if d.glyph != "":
-				_text(d.glyph, at + Vector2((shown - 0.5) * (size + 2) / zoom, 0.0), size, d.color, zoom)
+				_text.draw(self, d.glyph, at + Vector2((shown - 0.5) * (size + 2) / zoom, 0.0), size, d.color, zoom)
 				shown += 1
 			b = buffs.next[b]
-
-
-## 以 at 为中心写字，size 是屏幕像素
-func _text(text: String, at: Vector2, size: int, color: Color, zoom: float) -> void:
-	draw_set_transform(at, 0.0, Vector2.ONE / zoom)
-	var width: float = _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	var origin := Vector2(-width * 0.5, size * 0.35)
-	draw_string_outline(_font, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 5, Color(OUTLINE_COLOR, color.a))
-	draw_string(_font, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
-	draw_set_transform(Vector2.ZERO)

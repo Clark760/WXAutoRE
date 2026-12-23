@@ -7,6 +7,8 @@ extends RefCounted
 
 enum Phase { PREP, BATTLE, SETTLE, WON, LOST }
 
+const MAX_GROUP: int = 9
+
 var data: GameData
 var chapter: ChapterDef
 var economy: EconomyDef
@@ -98,6 +100,24 @@ func squads() -> Array:
 
 func squad_of(u: OwnedUnit) -> Array:
 	return units.filter(func(v: OwnedUnit) -> bool: return v.squad == u.squad) if u.squad >= 0 else [u]
+
+
+## 编在第 n 组的人
+func group(n: int) -> Array:
+	return units.filter(func(u: OwnedUnit) -> bool: return u.group == n)
+
+
+## 用到的组号，从小到大
+func group_numbers() -> Array:
+	return range(1, MAX_GROUP + 1).filter(func(n: int) -> bool: return not group(n).is_empty())
+
+
+## 第一个空着的组号，都用掉了返回 0
+func free_group() -> int:
+	for n in range(1, MAX_GROUP + 1):
+		if group(n).is_empty():
+			return n
+	return 0
 
 
 func unit_at(cell: int) -> OwnedUnit:
@@ -205,7 +225,10 @@ func place(u: OwnedUnit, cell: int) -> bool:
 		return false
 	var other: OwnedUnit = unit_at(cell)
 	if other != null and other != u:
-		other.cell = u.cell
+		if u.is_deployed():
+			other.cell = u.cell
+		else:
+			_leave(other)
 	u.cell = cell
 	return true
 
@@ -215,7 +238,7 @@ func place_squad(members: Array, cell: int) -> int:
 	if phase != Phase.PREP or cell < 0 or map().cell_type[cell] != BattleMap.CellType.DEPLOY:
 		return 0
 	for u: OwnedUnit in members:
-		u.cell = -1
+		_leave(u)
 	var room: int = mini(members.size(), unit_cap() - deployed_count())
 	var free: PackedInt32Array = squad_cells(cell, room)
 	for k in free.size():
@@ -245,9 +268,57 @@ func squad_cells(cell: int, count: int, members: Array = []) -> PackedInt32Array
 	return out
 
 
+## 把 members 按 Formation.plan 排好的格子放下（保持队形）。已经在场上的人有一个没地方站，就整个不动。
+## 返回上场的人数，0 = 没有动。
+func place_formation(members: Array, anchor: OwnedUnit, cell: int) -> int:
+	if phase != Phase.PREP:
+		return 0
+	var cells: PackedInt32Array = Formation.plan(self, members, anchor, cell)
+	for k in members.size():
+		if cells[k] < 0 and members[k].is_deployed():
+			return 0
+	var placed: int = 0
+	for k in members.size():
+		if cells[k] >= 0:
+			members[k].cell = cells[k]
+			placed += 1
+	return placed
+
+
 func bench(u: OwnedUnit) -> void:
 	if phase == Phase.PREP:
-		u.cell = -1
+		_leave(u)
+
+
+# ---------- 编组和行为模式（设计文档 4.7、6.5） ----------
+
+## 把 members 编成第 n 组（n 为 0 = 移出编组）。add 为 false 时，原来在这一组的人先移出。
+## 加进已有的组时，跟着这一组的行为模式走（组里本来就有迎击有驻守的，就各管各的）。
+func set_group(members: Array, n: int, add: bool = false) -> void:
+	if phase != Phase.PREP or n < 0 or n > MAX_GROUP:
+		return
+	var rest: Array = group(n).filter(func(u: OwnedUnit) -> bool: return not members.has(u)) if n > 0 else []
+	if not add:
+		for u: OwnedUnit in rest:
+			u.group = 0
+	elif not rest.is_empty() and guard_of(rest) != Guard.MIXED:
+		set_guard(members, rest[0].guard)
+	for u: OwnedUnit in members:
+		u.group = n
+
+
+enum Guard { INTERCEPT, GUARD, MIXED }
+
+## 这些人是都迎击、都驻守，还是都有
+static func guard_of(members: Array) -> int:
+	var on: int = members.filter(func(u: OwnedUnit) -> bool: return u.guard).size()
+	return Guard.INTERCEPT if on == 0 else (Guard.GUARD if on == members.size() else Guard.MIXED)
+
+
+func set_guard(members: Array, on: bool) -> void:
+	if phase == Phase.PREP:
+		for u: OwnedUnit in members:
+			u.guard = on
 
 
 # ---------- 战斗与结算 ----------
@@ -268,7 +339,7 @@ func start_battle() -> BattleSim:
 
 ## 按当前的布阵搭这一关的战斗。同一关搭多少次过程都一样，失败回放就靠它重算一遍。
 func build_battle() -> BattleSim:
-	var allies: Array = deployed().map(func(u: OwnedUnit) -> Array: return [u.def, u.cell])
+	var allies: Array = deployed().map(func(u: OwnedUnit) -> Array: return [u.def, u.cell, u.guard])
 	return BattleSetup.build(data, map(), allies, enemies, _battle_seed())
 
 
@@ -321,6 +392,8 @@ func choose_reward(k: int) -> OwnedUnit:
 func next_stage() -> bool:
 	if phase != Phase.SETTLE or not reward.is_empty():
 		return false
+	for u: OwnedUnit in units:
+		_leave(u)
 	stage_index += 1
 	_enter_stage()
 	return true
@@ -328,11 +401,16 @@ func next_stage() -> bool:
 
 # ---------- 内部 ----------
 
+## 下阵，记住他刚才站在哪（整组再上场时保持队形用）
+func _leave(u: OwnedUnit) -> void:
+	if u.is_deployed():
+		u.spot = Vector2i(map().cell_q[u.cell], map().cell_r[u.cell])
+	u.cell = -1
+
+
 ## 每关地图不同，上一关的站位不带过来（4.7）；上一关倒下的人都会回来。
 func _enter_stage() -> void:
 	phase = Phase.PREP
-	for u: OwnedUnit in units:
-		u.cell = -1
 	enemies = UnitLayout.enemies(map(), stage().enemies, _battle_seed())
 	_roll_shop()
 

@@ -12,15 +12,18 @@ var enemies: PackedInt32Array = PackedInt32Array()
 var allies: PackedInt32Array = PackedInt32Array()
 ## 最靠前的敌人离城门的步数，没有敌人是 NONE
 var nearest: PackedInt32Array = PackedInt32Array()
+## 最靠前的那个敌人，没有是 -1（画中画跟着它）
+var front: PackedInt32Array = PackedInt32Array()
 
 
 func update(sim: BattleSim) -> void:
 	var lanes: int = sim.map.lane_names.size()
-	for list: PackedInt32Array in [enemies, allies, nearest]:
+	for list: PackedInt32Array in [enemies, allies, nearest, front]:
 		list.resize(lanes)
 	enemies.fill(0)
 	allies.fill(0)
 	nearest.fill(NONE)
+	front.fill(-1)
 	var st: BattleState = sim.st
 	for i in st.unit_count:
 		if st.alive[i] == 0:
@@ -33,7 +36,10 @@ func update(sim: BattleSim) -> void:
 			allies[lane] += 1
 		else:
 			enemies[lane] += 1
-			nearest[lane] = mini(nearest[lane], sim.gate_field.dist[c])
+			var steps: int = sim.gate_field.dist[c]
+			if steps < nearest[lane]:
+				nearest[lane] = steps
+				front[lane] = i
 
 
 func is_danger(lane: int) -> bool:

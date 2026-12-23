@@ -8,7 +8,7 @@
 #   2. 核对 doc/mod数据格式.md 和注册表一致（tools/gen_mod_doc.gd --check）
 #   3. 同时跑全部测试（tests/run_all.gd，含本体数据校验和 Mod 加载测试）和 B5 参考解（每关换 10 个种子，至少 8 次通关）
 #   4. 跑 B1～B3 压测并对照阈值（tests/bench/run_bench.gd）；量的是耗时，所以单独跑
-#   5. 加 -Windowed 时再跑界面走查（两个窗口，约 25 秒）和窗口压测（约 90 秒），期间别动鼠标
+#   5. 加 -Windowed 时再跑界面走查（三个窗口，约 25 秒）、正式界面的帧间隔（约 15 秒）和窗口压测（约 90 秒），期间别动鼠标
 # 用法：powershell -ExecutionPolicy Bypass -File tools\check.ps1 [-GodotExe 路径] [-Windowed]
 
 Set-StrictMode -Version Latest
@@ -72,7 +72,9 @@ if ($Windowed) {
     Invoke-Together ([ordered]@{
         "界面走查：操作" = @("--path", $root, "--", "--tour=$shots", "--part=1")
         "界面走查：打到通关" = @("--path", $root, "--", "--tour=$shots", "--part=2")
+        "界面走查：框选和编组" = @("--path", $root, "--", "--tour=$shots", "--part=3")
     })
+    Invoke-Step "正式界面的帧间隔" @("--path", $root, "--", "--tour=$shots", "--part=4")
     Write-Host "[检查] 走查截图在 $shots"
     Invoke-Step "窗口压测 B2" @("--path", $root, "--", "--scenario=B2", "--bench")
 }

@@ -1,20 +1,15 @@
 class_name UnitTile
-extends PanelContainer
+extends PressTile
 
 ## 一张小卡片：棋子图案 + 名字 + 一行小字。商店、奖励、名册、敌情都用它。
-## 点它发 clicked，按住拖动发 drag_started，鼠标停在上面发 hovered（离开时发 null）。
+## 鼠标停在上面发 hovered（离开时发 null），点和拖见 PressTile。
 
-signal clicked
-signal right_clicked
-signal drag_started
 signal hovered(d: UnitDef)
-
-const DRAG_PIXELS: float = 6.0
 
 var def: UnitDef
 
-var _pressed_at: Vector2 = Vector2.INF
 var _enabled: bool = true
+var _selected: bool = false
 var _title: Label
 var _note: Label
 
@@ -55,22 +50,12 @@ func set_enabled(value: bool) -> void:
 	modulate = Color.WHITE if value else Color(1, 1, 1, 0.5)
 
 
+## 描一圈蓝边：备战时选中的人
+func set_selected(value: bool) -> void:
+	_selected = value
+	_style(false)
+
+
 func _style(hot: bool) -> void:
-	add_theme_stylebox_override("panel", UiKit.box(Color("4c4338") if hot and _enabled else UiKit.PANEL_LIGHT, 5, 5, UiKit.LINE))
-
-
-func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
-			right_clicked.emit()
-			accept_event()
-		elif event.button_index == MOUSE_BUTTON_LEFT:
-			if event.pressed:
-				_pressed_at = event.position
-			elif _pressed_at != Vector2.INF:
-				_pressed_at = Vector2.INF
-				clicked.emit()
-			accept_event()
-	elif event is InputEventMouseMotion and _pressed_at != Vector2.INF and event.position.distance_to(_pressed_at) > DRAG_PIXELS:
-		_pressed_at = Vector2.INF
-		drag_started.emit()
+	add_theme_stylebox_override("panel", UiKit.box(Color("4c4338") if hot and _enabled else UiKit.PANEL_LIGHT, 5, 5,
+			PrepBoard.SELECT_COLOR if _selected else UiKit.LINE))

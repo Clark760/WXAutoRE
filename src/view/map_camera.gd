@@ -29,6 +29,16 @@ func frame(a: Vector2, b: Vector2, margin: float, area: Rect2, max_zoom: float) 
 	position = (a + b) * 0.5 - (area.get_center() - get_viewport_rect().size * 0.5) / z
 
 
+## 倍率不变，把 at（战场坐标）挪到屏幕上 area 的正中间
+func center_on(at: Vector2, area: Rect2) -> void:
+	position = at - (area.get_center() - get_viewport_rect().size * 0.5) / zoom.x
+
+
+## 跟着鼠标拖动平移，relative 是屏幕上挪了多少
+func pan(relative: Vector2) -> void:
+	position -= relative / zoom.x
+
+
 ## 处理一个没被界面吃掉的输入事件
 func handle(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
@@ -42,7 +52,7 @@ func handle(event: InputEvent) -> void:
 			MOUSE_BUTTON_MIDDLE:
 				_dragging = event.pressed
 	elif event is InputEventMouseMotion and _dragging:
-		position -= event.relative / zoom.x
+		pan(event.relative)
 
 
 func _zoom_at(at: Vector2, factor: float) -> void:
@@ -54,7 +64,8 @@ func _zoom_at(at: Vector2, factor: float) -> void:
 
 
 func _process(delta: float) -> void:
-	if not enabled_input:
+	# 按着 Ctrl 的是快捷键（Ctrl+A 全选），不是平移
+	if not enabled_input or Input.is_key_pressed(KEY_CTRL):
 		return
 	var dir := Vector2.ZERO
 	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):

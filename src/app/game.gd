@@ -33,6 +33,11 @@ var replay: BreachReplay
 var _ui: Control
 var _info: UnitInfo
 var _end_wait: float = 0.0
+## 分出胜负以后又过了多久：战斗时间停了，飘字和伤害数字还要接着淡出
+var _since_end: float = 0.0
+## 战斗时左键按在哪、拖过没有：拖是平移镜头，原地松开是点单位
+var _press_at: Vector2 = Vector2.INF
+var _panned: bool = false
 
 
 func _ready() -> void:
@@ -68,12 +73,15 @@ func _ready() -> void:
 	prep = PrepScreen.new(atlas, board, camera)
 	prep.battle_requested.connect(_start_battle)
 	prep.quit_requested.connect(show_menu)
-	hud = BattleHud.new()
+	hud = BattleHud.new(atlas)
+	hud.locate_requested.connect(_locate)
+	hud.lane_requested.connect(func(lane: int) -> void: camera.center_on(hud.windows.spot(lane), _battle_area()))
 	result = ResultPanel.new(atlas)
 	result.continue_requested.connect(_next_stage)
 	result.menu_requested.connect(show_menu)
 	result.replay_requested.connect(_start_replay)
-	result.diagnosis_requested.connect(func() -> void: hud.diagnosis.visible = not hud.diagnosis.visible)
+	result.report_requested.connect(func(kind: String) -> void:
+		hud.toggle_report({"排行": hud.rank, "日志": hud.log_panel, "施法诊断": hud.diagnosis}[kind]))
 	_info = UnitInfo.new(atlas)
 	result.set_info(_info)
 	for c in [prep, hud, result, _info]:
@@ -130,28 +138,51 @@ func _start_battle() -> void:
 	_show(Screen.BATTLE)
 
 
-func _bind_battle(title: String, with_controls: bool) -> void:
+func _bind_battle(title: String, real: bool) -> void:
 	sim.start()
 	clock.reset()
 	clock.scale = 1.0
 	clock.after_tick = Callable()
 	view.bind(sim)
-	hud.bind(sim, clock, title, with_controls)
+	hud.bind(sim, clock, view, title, run, real)
+	_press_at = Vector2.INF
 	warning.setup(sim.map, MapLayer.cell_pixels(sim.map, BattleView.HEX_SIZE), BattleView.HEX_SIZE, hud.lanes)
+	_show_whole_map()
+
+
+func _show_whole_map() -> void:
 	camera.fit(view.map_size(), BattleView.HEX_SIZE, _battle_area())
 
 
-## 战场能用的屏幕区域：顶栏以下；有结算面板时让出右边
+## 战场能用的屏幕区域：顶栏以下
 func _battle_area() -> Rect2:
 	var s: Vector2 = get_viewport_rect().size
 	return Rect2(0, BattleHud.TOP, s.x, s.y - BattleHud.TOP)
+
+
+## 让这些单位都出现在画面里：本来就都看得见就不动镜头。只有一个单位时顺便点中它。
+func _locate(units: PackedInt32Array) -> void:
+	if units.size() == 1:
+		_pick(units[0])
+	var center := Vector2.ZERO
+	var seen: bool = true
+	for i in units:
+		center += view.unit_position(i) / units.size()
+		seen = seen and _battle_area().grow(-30.0).has_point(view.to_screen(view.unit_position(i)))
+	if not seen:
+		camera.center_on(center, _battle_area())
+
+
+## 点中一个单位，-1 = 取消
+func _pick(unit: int) -> void:
+	view.marks.picked = unit
+	hud.status.show_unit(unit)
 
 
 func _process(delta: float) -> void:
 	# 棋子图案还没画好，界面还没建
 	if hud == null:
 		return
-	hud.diagnosis.right_limit = result.position.x if result.visible else INF
 	match screen:
 		Screen.BATTLE:
 			_play(delta)
@@ -176,8 +207,9 @@ func _process(delta: float) -> void:
 
 func _play(delta: float) -> void:
 	clock.advance(sim, delta)
-	view.update_frame(clock.render_time(sim))
-	hud.refresh(delta)
+	_since_end = 0.0 if sim.is_running() else _since_end + delta
+	view.update_frame(clock.render_time(sim) + _since_end)
+	hud.refresh(delta, _battle_area(), result.position.x if result.visible else INF)
 	warning.refresh(_battle_area())
 
 
@@ -207,14 +239,11 @@ func _start_replay() -> void:
 func _play_replay() -> void:
 	# 破门的地方在打完的那一场里才知道
 	var gate: Vector2 = _cell_pixel(sim, replay.breacher)
-	var finished: BattleSim = sim
 	sim = replay.sim
 	_bind_battle("第 %d 关　%s　失守回放" % [run.stage_index + 1, run.stage().name], false)
 	# 固定半速，不动玩家选的倍速
 	clock.scale = REPLAY_SPEED / BattleClock.SPEEDS[clock.speed_index]
 	clock.after_tick = replay.record
-	# 诊断看的是整场打完的数字，不是回放到一半的
-	hud.diagnosis.bind(finished)
 	result.replay_playing()
 	# 镜头从它现在的位置一直拍到城门，让出右边的面板
 	var area: Rect2 = _battle_area()
@@ -236,6 +265,27 @@ func _unhandled_input(event: InputEvent) -> void:
 	if screen == Screen.MENU or screen == Screen.PREP:
 		return
 	hud.handle(event)
-	if event is InputEventKey and event.pressed and event.keycode == KEY_F3:
-		view.overlay = not view.overlay
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_F3:
+			view.overlay = not view.overlay
+		elif event.keycode == KEY_F:
+			_show_whole_map()
+		elif event.keycode == KEY_ESCAPE:
+			_pick(-1)
+	_handle_left(event)
 	camera.handle(event)
+
+
+func _handle_left(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_press_at = event.position
+			_panned = false
+		elif _press_at != Vector2.INF:
+			_press_at = Vector2.INF
+			if not _panned:
+				_pick(view.unit_at(view.from_screen(event.position)))
+	elif event is InputEventMouseMotion and _press_at != Vector2.INF:
+		if _panned or event.position.distance_to(_press_at) > PressTile.DRAG_PIXELS:
+			_panned = true
+			camera.pan(event.relative)

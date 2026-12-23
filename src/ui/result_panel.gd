@@ -6,7 +6,7 @@ extends PanelContainer
 
 signal continue_requested
 signal replay_requested
-signal diagnosis_requested
+signal report_requested(kind: String)
 signal menu_requested
 
 const WIDTH: float = 430.0
@@ -40,6 +40,7 @@ func show_settle(run: RunState) -> void:
 	_body.add_child(UiKit.label("守住了", 30, UiKit.GOLD))
 	_body.add_child(UiKit.label("第 %d 关　%s" % [run.stage_index + 1, run.stage().name], 16, UiKit.DIM))
 	_body.add_child(UiKit.label(_battle_line(h), 15, UiKit.PAPER, true))
+	_add_reports()
 	_body.add_child(UiKit.label("过关收入 %d 两%s　现有 %d 两" % [h.income,
 		" + 利息 %d 两" % h.interest if h.interest > 0 else "", run.silver], 16, UiKit.GOLD, true))
 	if h.xp > 0:
@@ -84,12 +85,9 @@ func show_loss(run: RunState, lanes: LaneStatus) -> void:
 	_body.add_child(HSeparator.new())
 	_passed = UiKit.label("正在整理最后 5 秒……", 15, UiKit.GOLD, true)
 	_body.add_child(_passed)
-	var row2: HBoxContainer = UiKit.hbox()
 	_replay = UiKit.button("再看一遍", func() -> void: replay_requested.emit())
 	_replay.disabled = true
-	row2.add_child(_replay)
-	row2.add_child(UiKit.button("施法诊断", func() -> void: diagnosis_requested.emit()))
-	_body.add_child(row2)
+	_add_reports([_replay])
 	_body.add_child(UiKit.primary("回主界面", func() -> void: menu_requested.emit()))
 
 
@@ -115,6 +113,7 @@ func show_victory(run: RunState) -> void:
 		total += h.seconds
 		_body.add_child(UiKit.label("第 %d 关　%s　%.0f 秒　上阵 %d 剩 %d　连携 %d 次" % [
 			k + 1, h.stage.name, h.seconds, h.allies, h.allies_left, h.combos], 14, UiKit.PAPER, true))
+	_add_reports()
 	_body.add_child(UiKit.label("战斗一共 %.0f 秒，请到 %d 位侠客" % [total, run.heroes().size()], 15, UiKit.GOLD, true))
 	var flow := HFlowContainer.new()
 	for u: OwnedUnit in run.heroes():
@@ -123,6 +122,16 @@ func show_victory(run: RunState) -> void:
 		flow.add_child(i)
 	_body.add_child(flow)
 	_body.add_child(UiKit.primary("回主界面", func() -> void: menu_requested.emit()))
+
+
+## 一排看战报的按钮：排行、日志、施法诊断
+func _add_reports(before: Array = []) -> void:
+	var row: HBoxContainer = UiKit.hbox()
+	for b: Button in before:
+		row.add_child(b)
+	for kind in ["排行", "日志", "施法诊断"]:
+		row.add_child(UiKit.button(kind, func() -> void: report_requested.emit(kind), 14))
+	_body.add_child(row)
 
 
 func _open() -> void:
