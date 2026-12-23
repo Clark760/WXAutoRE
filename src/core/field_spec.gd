@@ -6,14 +6,14 @@ extends RefCounted
 
 enum Kind {
 	STRING, INT, FLOAT, BOOL, COLOR, CHAR, ENUM, REF, REF_LIST, STRING_LIST, ROWS, OBJECT, LIST,
-	ENUM_LIST, VARIANT, VARIANT_LIST,
+	ENUM_LIST, VARIANT, VARIANT_LIST, NUMBER_LIST,
 }
 
 ## 文档里显示的类型名，顺序和 Kind 一致
 const KIND_NAMES: PackedStringArray = [
 	"文本", "整数", "数字", "true / false", "颜色（#rrggbb）", "单个字", "枚举", "引用", "引用列表",
 	"文本列表", "字符画（每行一个字符串）", "对象", "对象列表",
-	"枚举列表", "", "",
+	"枚举列表", "", "", "数字列表",
 ]
 
 var key: String = ""
@@ -103,6 +103,8 @@ func kind_text() -> String:
 func range_text() -> String:
 	if kind == Kind.ENUM or kind == Kind.ENUM_LIST:
 		return " / ".join(options)
+	if is_list() and min_value == max_value:
+		return "正好 %s 项" % _num(min_value)
 	var parts := PackedStringArray()
 	if min_value != -INF:
 		parts.append("≥ %s" % _num(min_value))
@@ -114,7 +116,7 @@ func range_text() -> String:
 
 ## 列表类字段：min_value / max_value 限制的是项数
 func is_list() -> bool:
-	return kind in [Kind.REF_LIST, Kind.STRING_LIST, Kind.ENUM_LIST, Kind.LIST, Kind.VARIANT_LIST]
+	return kind in [Kind.REF_LIST, Kind.STRING_LIST, Kind.ENUM_LIST, Kind.LIST, Kind.VARIANT_LIST, Kind.NUMBER_LIST]
 
 
 static func _num(v: float) -> String:

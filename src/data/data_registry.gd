@@ -3,7 +3,7 @@ extends RefCounted
 
 ## 注册表：所有数据类型的结构都在这里声明一次（设计文档 8.3）。
 ## Mod 加载按它校验，tools/gen_mod_doc.gd 按它生成 doc/mod数据格式.md，两边不会对不上。
-## 类型的顺序就是检查顺序：后面的类型可以引用前面的（功法引用 Buff，单位引用功法，场景引用关卡和阵容）。
+## 类型的顺序就是检查顺序：后面的类型可以引用前面的（功法引用 Buff，单位引用门派和功法，章节引用关卡）。
 ## 功法的触发器、选择器、条件、效果登记在 SkillRegistry。
 
 const K := FieldSpec.Kind
@@ -50,12 +50,12 @@ static func _id() -> FieldSpec:
 static func _build_types() -> Array:
 	var out: Array = []
 
-	var tags := DefSchema.new("tags", "标签", TagDef, "门派、状态、技能类别等标签。Buff 带 status 类标签，功法带 skill 类标签，" \
-			+ "状态媒介和直接连携都靠它们。")
+	var tags := DefSchema.new("tags", "标签", TagDef, "状态、技能类别等标签。Buff 带 status 类标签，功法带 skill 类标签，" \
+			+ "状态媒介和直接连携都靠它们。门派不是标签，见 sects。")
 	tags.add(_id()) \
 		.add(_f("name", K.STRING, "显示名称").req()) \
-		.add(_f("kind", K.ENUM, "类别：sect 门派、status 状态、skill 技能类别、misc 其他").or_default("misc") \
-			.one_of(["sect", "status", "skill", "misc"])) \
+		.add(_f("kind", K.ENUM, "类别：status 状态、skill 技能类别、misc 其他").or_default("misc") \
+			.one_of(["status", "skill", "misc"])) \
 		.add(_f("description", K.STRING, "说明").or_default(""))
 	out.append(tags)
 
@@ -107,8 +107,26 @@ static func _build_types() -> Array:
 		.add(_f("effects", K.VARIANT_LIST, "效果，按顺序执行").req().between(1, 20).variants(SkillRegistry.effects())) \
 		.add(_f("cooldown", K.FLOAT, "冷却（秒）").or_default(0.0).between(0, 600)) \
 		.add(_f("cast_time", K.FLOAT, "施法时间（秒）：期间不动也不普攻，被眩晕或封脉会打断，内力不退").or_default(0.0).between(0, 5)) \
-		.add(_f("mp_cost", K.FLOAT, "消耗内力；满蓝触发（mp_full）固定清空，不能写").or_default(0.0).between(0, 100000))
+		.add(_f("mp_cost", K.FLOAT, "消耗内力；满蓝触发（mp_full）固定清空，不能写").or_default(0.0).between(0, 100000)) \
+		.add(_f("quiet", K.BOOL, "不飘功法名、不画连线：给一直在触发的被动功法用，免得刷屏").or_default(false))
 	out.append(skills)
+
+	var bonus := DefSchema.new("sect_bonus", "门派联动", SectBonusDef, "门派的一档联动。")
+	bonus.has_id = false
+	bonus.add(_f("heroes", K.INT, "上阵几个本门侠客时生效（全局计数，不分路）").req().between(1, 50)) \
+		.add(_f("description", K.STRING, "说明，显示在联动面板上").req()) \
+		.add(_f("buff", K.REF, "开战时给本门全员（侠客和弟子）加的 Buff").refs("buffs")) \
+		.add(_f("skill", K.REF, "开战时教给本门全员的功法，不能是连携（ally_cast）").refs("skills"))
+
+	var sects := DefSchema.new("sects", "门派", SectDef,
+			"门派和它的联动。单位用 sect 字段加入门派；上阵的本门侠客数达到某一档，本门全员就得到那一档的加成，各档可以同时生效。")
+	sects.add(_id()) \
+		.add(_f("name", K.STRING, "显示名称").req()) \
+		.add(_f("glyph", K.CHAR, "代表这个门派的一个字").req()) \
+		.add(_f("color", K.COLOR, "门派颜色").req()) \
+		.add(_f("description", K.STRING, "说明").or_default("")) \
+		.add(_f("bonuses", K.LIST, "各档联动").or_default([]).items(bonus))
+	out.append(sects)
 
 	var units := DefSchema.new("units", "单位", UnitDef, "侠客、弟子和敌人。")
 	units.add(_id()) \
@@ -118,7 +136,11 @@ static func _build_types() -> Array:
 			.one_of(UnitDef.ALLY_KINDS + UnitDef.ENEMY_KINDS)) \
 		.add(_f("glyph", K.CHAR, "棋子上显示的一个字").req()) \
 		.add(_f("color", K.COLOR, "棋子颜色").req()) \
-		.add(_f("tags", K.REF_LIST, "带的标签").refs("tags").or_default([])) \
+		.add(_f("description", K.STRING, "一句话说明，显示在商店和详情里").or_default("")) \
+		.add(_f("sect", K.REF, "门派；不写就是没有门派（江湖散人）").refs("sects")) \
+		.add(_f("star", K.INT, "星级，侠客必填（1～5）：决定价格和在商店里出现的概率").or_default(0).between(0, 5)) \
+		.add(_f("squad_cost", K.INT, "弟子招一队要多少银两；一队几个人见 economy.json 的 squad_size。" \
+				+ "有门派的弟子，至少拥有一个本门侠客才能招").or_default(2).between(0, 1000)) \
 		.add(_f("skills", K.REF_LIST, "功法，按顺序检查，排在前面的先放。连携（ally_cast）只能给侠客").refs("skills").or_default([])) \
 		.add(_f("immune", K.ENUM_LIST, "免疫的控制").or_default([]).one_of(BuffDef.IMMUNE_NAMES)) \
 		.add(_f("suicider", K.BOOL, "死士：挨打不反击，只有被挡住才交战，其余时间直冲城门").or_default(false)) \
@@ -143,7 +165,9 @@ static func _build_types() -> Array:
 	maps.add(_id()) \
 		.add(_f("name", K.STRING, "显示名称").req()) \
 		.add(_f("rows", K.ROWS, "字符画，每行一个字符串，按奇行偏移排成六边形：" \
-				+ ". 空地  # 墙  E 敌方出生区  A 我方部署区  G 城门").req())
+				+ ". 空地  # 墙  E 敌方出生区  A 我方部署区  G 城门").req()) \
+		.add(_f("lanes", K.STRING_LIST, "每一路的名字，从左到右。一路对应一片连着的城门格，数量要对得上；" \
+				+ "不写就叫 左路、右路 / 左路、中路、右路 / 第 n 路").or_default([]))
 	out.append(maps)
 
 	var group := DefSchema.new("unit_group", "单位组", UnitGroupDef, "一组同种单位。")
@@ -152,20 +176,33 @@ static func _build_types() -> Array:
 		.add(_f("count", K.INT, "数量").req().between(1, 1000)) \
 		.add(_f("area", K.INT, "区域编号（从左到右 0、1、2…）；-1 表示在所有区域里平均分").or_default(-1).between(-1, 99))
 
-	var stages := DefSchema.new("stages", "关卡", StageDef, "用哪张地图、开局有哪些敌人。敌人只能是 enemy / elite / boss，出生区要放得下。")
-	stages.add(_id()) \
-		.add(_f("name", K.STRING, "显示名称").req()) \
-		.add(_f("map", K.REF, "地图").refs("maps").req()) \
-		.add(_f("enemies", K.LIST, "开局的敌人，放在出生区（E）").req().items(group))
-	out.append(stages)
-
-	var lineups := DefSchema.new("lineups", "阵容", LineupDef, "我方的一套阵容。压测场景用；M3 起关卡的参考解也用它。只能放 hero / disciple。")
+	var lineups := DefSchema.new("lineups", "阵容", LineupDef, "我方的一套阵容：关卡的参考解、压测场景用。只能放 hero / disciple。")
 	lineups.add(_id()) \
 		.add(_f("name", K.STRING, "显示名称").req()) \
 		.add(_f("units", K.LIST, "我方单位，放在部署区（A）").req().items(group)) \
 		.add(_f("placement", K.ENUM, "摆法：auto = 近战在前、远程在后，每行从中间往两边排").or_default("auto") \
 			.one_of(["auto"]))
 	out.append(lineups)
+
+	var stages := DefSchema.new("stages", "关卡", StageDef, "用哪张地图、开局有哪些敌人。敌人只能是 enemy / elite / boss，出生区要放得下。")
+	stages.add(_id()) \
+		.add(_f("name", K.STRING, "显示名称").req()) \
+		.add(_f("description", K.STRING, "说明：这一关考验什么").or_default("")) \
+		.add(_f("map", K.REF, "地图").refs("maps").req()) \
+		.add(_f("enemies", K.LIST, "开局的敌人，放在出生区（E）").req().items(group)) \
+		.add(_f("reward", K.OBJECT, "打赢以后侠客三选一的星级范围；不写就没有").with_fields([
+			_f("min_star", K.INT, "最低星级，0 = 没有奖励", "reward_min_star").or_default(0).between(0, 5),
+			_f("max_star", K.INT, "最高星级", "reward_max_star").or_default(5).between(1, 5),
+		])) \
+		.add(_f("reference_solution", K.REF, "参考解：一套能稳定通关的阵容，压测 B5 用它验收这一关").refs("lineups"))
+	out.append(stages)
+
+	var chapters := DefSchema.new("chapters", "章节", ChapterDef, "一局由哪几关组成，按顺序打。主界面上每个章节一个入口。")
+	chapters.add(_id()) \
+		.add(_f("name", K.STRING, "显示名称").req()) \
+		.add(_f("description", K.STRING, "说明").or_default("")) \
+		.add(_f("stages", K.REF_LIST, "关卡，按顺序").refs("stages").req().between(1, 50))
+	out.append(chapters)
 
 	var scenarios := DefSchema.new("scenarios", "调试场景", ScenarioDef, "一个关卡 + 一套阵容 + 随机种子，压测和演示用。")
 	scenarios.dev_only = true
@@ -190,5 +227,31 @@ static func _build_types() -> Array:
 		.add(_f("support_enemy_radius", K.INT, "增益类功法（护盾、增益 Buff、回内力）：施法者周围这么多格以内没有敌人就不放") \
 			.or_default(6).between(1, 30))
 	out.append(formulas)
+
+	var level := DefSchema.new("sect_level", "门派等级", LevelDef, "门派的一级。")
+	level.has_id = false
+	level.add(_f("unit_cap", K.INT, "上阵上限（侠客 + 弟子）").req().between(1, 1000)) \
+		.add(_f("xp", K.INT, "升到这一级需要的累计经验，第 1 级写 0").req().between(0, 100000)) \
+		.add(_f("star_odds", K.NUMBER_LIST, "商店刷出 1～5 星侠客的概率（按比例算，不要求加起来是 100）").req().between(5, 5))
+
+	var economy := DefSchema.new("economy", "局内经济", EconomyDef,
+			"单个对象，放在 data/economy.json：银两、商店、弟子队、门派等级。各 Mod 按字段合并。")
+	economy.single = true
+	economy.add(_f("start_silver", K.INT, "开局银两").or_default(10).between(0, 100000)) \
+		.add(_f("income_base", K.INT, "每通过一关的收入 = income_base + income_per_stage × 第几关").or_default(10).between(0, 100000)) \
+		.add(_f("income_per_stage", K.INT, "见 income_base").or_default(1).between(0, 100000)) \
+		.add(_f("interest_step", K.INT, "利息：过关时每持有这么多银两 +1").or_default(10).between(1, 100000)) \
+		.add(_f("interest_max", K.INT, "利息上限").or_default(3).between(0, 100000)) \
+		.add(_f("shop_slots", K.INT, "商店一次刷出几个侠客").or_default(3).between(1, 10)) \
+		.add(_f("refresh_cost", K.INT, "刷新商店的价钱；每关开始自动免费刷新一次").or_default(2).between(0, 1000)) \
+		.add(_f("hero_cost", K.NUMBER_LIST, "1～5 星侠客的价钱").or_default([1, 2, 3, 4, 5]).between(5, 5)) \
+		.add(_f("reward_choices", K.INT, "关卡奖励几选一").or_default(3).between(1, 10)) \
+		.add(_f("xp_cost", K.INT, "买一次门派经验的价钱").or_default(4).between(0, 1000)) \
+		.add(_f("xp_amount", K.INT, "买一次得多少经验").or_default(4).between(1, 1000)) \
+		.add(_f("xp_per_stage", K.INT, "每通过一关自动得多少经验").or_default(2).between(0, 1000)) \
+		.add(_f("squad_size", K.INT, "弟子一队几个人").or_default(5).between(1, 50)) \
+		.add(_f("squad_refund", K.INT, "解散一队弟子返还的银两").or_default(1).between(0, 1000)) \
+		.add(_f("levels", K.LIST, "门派等级，从 1 级开始").req().between(1, 50).items(level))
+	out.append(economy)
 
 	return out

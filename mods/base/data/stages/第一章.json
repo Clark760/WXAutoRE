@@ -1,0 +1,88 @@
+[
+  {
+    "id": "stage_01",
+    "name": "山门试炼",
+    "description": "只有一条路，守住它。",
+    "map": "map_shanmen",
+    "enemies": [
+      { "unit": "enemy_bandit", "count": 20 }
+    ],
+    "reward": { "min_star": 1, "max_star": 2 },
+    "reference_solution": "ref_stage_01"
+  },
+  {
+    "id": "stage_02",
+    "name": "黑风寨",
+    "description": "两条路，中间一道窄口相连。第一次分兵：两路能经窄口互相支援，敌人也能。",
+    "map": "map_heifeng",
+    "enemies": [
+      { "unit": "enemy_bandit", "count": 15, "area": 0 },
+      { "unit": "enemy_bandit", "count": 15, "area": 1 },
+      { "unit": "enemy_archer", "count": 10 }
+    ],
+    "reference_solution": "ref_stage_02"
+  },
+  {
+    "id": "stage_03",
+    "name": "寨主",
+    "description": "两条大路，加一条侧边小道。山贼探子不理会任何人，只顾冲城门。",
+    "map": "map_zhaizhu",
+    "enemies": [
+      { "unit": "enemy_bandit_chief", "count": 1, "area": 0 },
+      { "unit": "enemy_bandit_chief", "count": 1, "area": 1 },
+      { "unit": "enemy_bandit", "count": 25, "area": 0 },
+      { "unit": "enemy_bandit", "count": 25, "area": 1 },
+      { "unit": "enemy_archer", "count": 8, "area": 0 },
+      { "unit": "enemy_archer", "count": 8, "area": 1 },
+      { "unit": "enemy_bandit_scout", "count": 2, "area": 2 }
+    ],
+    "reward": { "min_star": 3 },
+    "reference_solution": "ref_stage_03"
+  },
+  {
+    "id": "stage_04",
+    "name": "魔教先锋",
+    "description": "三路分兵。教众受伤以后伤害更高，考验前排。",
+    "map": "map_xianfeng",
+    "enemies": [
+      { "unit": "enemy_cultist", "count": 25, "area": 0 },
+      { "unit": "enemy_cultist", "count": 30, "area": 1 },
+      { "unit": "enemy_cultist", "count": 25, "area": 2 },
+      { "unit": "enemy_archer", "count": 20 }
+    ],
+    "reference_solution": "ref_stage_04"
+  },
+  {
+    "id": "stage_05",
+    "name": "魔教大营",
+    "description": "中路最宽、人最多；两侧的窄路上有死士，漏一个就输。",
+    "map": "map_daying",
+    "enemies": [
+      { "unit": "enemy_cult_elder", "count": 4, "area": 1 },
+      { "unit": "enemy_cult_deathsworn", "count": 3, "area": 0 },
+      { "unit": "enemy_cult_deathsworn", "count": 3, "area": 2 },
+      { "unit": "enemy_cultist", "count": 20, "area": 0 },
+      { "unit": "enemy_cultist", "count": 65, "area": 1 },
+      { "unit": "enemy_cultist", "count": 20, "area": 2 },
+      { "unit": "enemy_archer", "count": 5, "area": 0 },
+      { "unit": "enemy_archer", "count": 25, "area": 1 },
+      { "unit": "enemy_archer", "count": 5, "area": 2 }
+    ],
+    "reward": { "min_star": 4 },
+    "reference_solution": "ref_stage_05"
+  },
+  {
+    "id": "stage_06",
+    "name": "血刀护法",
+    "description": "两百人三路压上，中央广场四通八达。血刀护法气血过半会发狂。",
+    "map": "map_xuedao",
+    "enemies": [
+      { "unit": "enemy_boss_xuedao", "count": 1, "area": 1 },
+      { "unit": "enemy_cult_elder", "count": 4 },
+      { "unit": "enemy_cult_deathsworn", "count": 10 },
+      { "unit": "enemy_cultist", "count": 135 },
+      { "unit": "enemy_archer", "count": 50 }
+    ],
+    "reference_solution": "ref_stage_06"
+  }
+]

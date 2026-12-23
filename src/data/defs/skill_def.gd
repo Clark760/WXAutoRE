@@ -16,8 +16,12 @@ var effects: Array = []
 var cooldown: float = 0.0
 var cast_time: float = 0.0
 var mp_cost: float = 0.0
+## 表现层不飘字、不画线（一直在触发的被动）
+var quiet: bool = false
 
 var tag_mask: int = 0
+## 标签的显示名，界面用
+var tag_names: PackedStringArray = PackedStringArray()
 var has_dash: bool = false
 ## 只有增益类效果（护盾、增益 Buff、回内力）：附近没有敌人时不放（7.6 第 7 条）。开战触发的除外。
 var needs_enemy_nearby: bool = false
@@ -25,6 +29,9 @@ var needs_enemy_nearby: bool = false
 
 func finish(data: GameData, ctx: LoadContext) -> void:
 	tag_mask = TagDef.mask_of(tags, "skill", data, ctx, "tags")
+	for t in tags:
+		if data.tag(t) != null:
+			tag_names.append(data.tag(t).name)
 	for k in conditions.size():
 		var c: ConditionDef = conditions[k]
 		if c.buff != "":

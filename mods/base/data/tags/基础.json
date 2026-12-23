@@ -1,7 +1,4 @@
 [
-  { "id": "sect_shaolin", "name": "少林", "kind": "sect" },
-  { "id": "sect_wudang", "name": "武当", "kind": "sect" },
-  { "id": "sect_tangmen", "name": "唐门", "kind": "sect" },
   { "id": "status_root", "name": "定身", "kind": "status", "description": "不能移动" },
   { "id": "status_armor_break", "name": "破防", "kind": "status", "description": "防御降低" },
   { "id": "status_poison", "name": "中毒", "kind": "status", "description": "持续掉血" },

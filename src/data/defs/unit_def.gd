@@ -9,7 +9,7 @@ const ENEMY_KINDS: PackedStringArray = ["enemy", "elite", "boss"]
 const BIG_KINDS: PackedStringArray = ["hero", "elite", "boss"]
 
 const COPY_PROPS: PackedStringArray = [
-	"id", "name", "kind", "glyph", "color", "is_hero", "suicider",
+	"id", "name", "kind", "glyph", "color", "is_hero", "suicider", "description", "sect", "sect_def", "star", "squad_cost",
 	"hp", "atk", "iat", "def_ext", "def_int", "attack_interval", "attack_range",
 	"move_interval", "crit", "guard_radius", "alert_radius", "mp_max", "immune_mask", "is_combo_hero",
 ]
@@ -19,7 +19,14 @@ var kind: String = "disciple"
 ## 棋子上显示的那个字（设计文档 9.5）
 var glyph: String = ""
 var color: Color = Color.WHITE
-var tags: Array = []
+var description: String = ""
+## 门派 id，空 = 江湖散人；加载完成后对应的定义在 sect_def
+var sect: String = ""
+var sect_def: SectDef = null
+## 侠客 1～5 星，其他单位是 0
+var star: int = 0
+## 弟子招一队的价钱
+var squad_cost: int = 2
 ## 死士类：只有被挡住才交战
 var suicider: bool = false
 ## 由 kind 推出来：侠客、精英、首领的棋子画大一圈
@@ -54,6 +61,11 @@ func finish(data: GameData, ctx: LoadContext) -> void:
 	is_hero = BIG_KINDS.has(kind)
 	is_combo_hero = kind == "hero"
 	immune_mask = BuffDef.control_bits(immune)
+	sect_def = data.sect(sect)
+	if kind == "hero" and star < 1:
+		ctx.error("star", "侠客必须写星级（1～5）")
+	elif kind != "hero" and star > 0:
+		ctx.error("star", "只有侠客有星级，这个单位的种类是 %s" % kind)
 	for k in skills.size():
 		var s: SkillDef = data.skill(skills[k])
 		if s == null:
@@ -85,7 +97,6 @@ func copy() -> UnitDef:
 	var d: UnitDef = get_script().new()
 	for p in COPY_PROPS:
 		d.set(p, get(p))
-	d.tags = tags.duplicate()
 	d.skills = skills.duplicate()
 	d.skill_defs = skill_defs.duplicate()
 	d.immune = immune.duplicate()

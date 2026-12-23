@@ -1,0 +1,4 @@
+[
+  { "id": "chapter_bad", "name": "缺关卡", "stages": ["stage_01", "stage_nope"] },
+  { "id": "chapter_small", "name": "放不下", "stages": ["stage_small"] }
+]

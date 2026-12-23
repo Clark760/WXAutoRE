@@ -1,0 +1,42 @@
+[
+  {
+    "id": "buff_sect_shaolin_tiebu",
+    "name": "铁布衫",
+    "description": "少林 2 人联动：外功防御提高。",
+    "kind": "buff",
+    "duration": -1,
+    "modifiers": [{ "stat": "def", "mult": 0.2 }]
+  },
+  {
+    "id": "buff_sect_shaolin_jingang",
+    "name": "金刚不坏",
+    "description": "少林 4 人联动：受到的伤害降低。",
+    "kind": "buff",
+    "duration": -1,
+    "modifiers": [{ "stat": "damage_taken", "mult": -0.15 }]
+  },
+  {
+    "id": "buff_sect_wudang_neigong",
+    "name": "玄门正宗",
+    "description": "武当 2 人联动：内功攻击提高。",
+    "kind": "buff",
+    "duration": -1,
+    "modifiers": [{ "stat": "iat", "mult": 0.15 }]
+  },
+  {
+    "id": "buff_sect_wudang_tuna",
+    "name": "吐纳",
+    "description": "武当 4 人联动：获得的内力提高。",
+    "kind": "buff",
+    "duration": -1,
+    "modifiers": [{ "stat": "mp_gain", "mult": 0.3 }]
+  },
+  {
+    "id": "buff_sect_tangmen_yanli",
+    "name": "百步穿杨",
+    "description": "唐门 2 人联动：射程提高。",
+    "kind": "buff",
+    "duration": -1,
+    "modifiers": [{ "stat": "range", "add": 1 }]
+  }
+]

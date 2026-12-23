@@ -17,5 +17,15 @@
     "skills": ["skill_boss_xuedaozhan", "skill_boss_kuangbao"],
     "immune": ["stun", "knockback"],
     "stats": { "hp": 6000, "atk": 90, "def": 70, "idr": 60, "attack_interval": 1, "range": 1, "move_interval": 0.6, "crit": 0.05, "alert_radius": 3, "mp_max": 100 }
+  },
+  {
+    "id": "enemy_bandit_chief",
+    "name": "山贼寨主",
+    "kind": "elite",
+    "glyph": "寨",
+    "color": "#8a4a24",
+    "description": "一斧劈开前排，定期给身边的喽啰鼓劲。",
+    "skills": ["skill_bandit_kaishan", "skill_bandit_haoling"],
+    "stats": { "hp": 2600, "atk": 75, "def": 60, "idr": 40, "attack_interval": 1.1, "range": 1, "move_interval": 0.6, "crit": 0.1, "alert_radius": 3, "mp_max": 70 }
   }
 ]

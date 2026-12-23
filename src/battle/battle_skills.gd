@@ -70,10 +70,11 @@ func setup(capacity: int) -> void:
 	_sel.resize(capacity)
 
 
-func add_unit(p_st: BattleState, i: int, d: UnitDef) -> void:
+func add_unit(p_st: BattleState, i: int, skill_defs: Array) -> void:
+	st = p_st
 	p_st.first_skill[i] = defs.size()
-	p_st.skill_count[i] = d.skill_defs.size()
-	for s: SkillDef in d.skill_defs:
+	p_st.skill_count[i] = skill_defs.size()
+	for s: SkillDef in skill_defs:
 		var k: int = defs.size()
 		defs.append(s)
 		owner.append(i)
@@ -332,9 +333,10 @@ func _interrupt(i: int) -> void:
 func _execute(k: int, targets: PackedInt32Array, depth: int, combo: bool) -> void:
 	var i: int = owner[k]
 	var d: SkillDef = defs[k]
-	sim.events.push(BattleEvents.Type.CAST, i, targets[0], k, sim.time)
-	for t in targets:
-		sim.events.push(BattleEvents.Type.HIT, i, t, k, sim.time)
+	if not d.quiet:
+		sim.events.push(BattleEvents.Type.CAST, i, targets[0], k, sim.time)
+		for t in targets:
+			sim.events.push(BattleEvents.Type.HIT, i, t, k, sim.time)
 	var worked: bool = false
 	for e: EffectDef in d.effects:
 		for t in targets:

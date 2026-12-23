@@ -1,11 +1,25 @@
 [
   {
+    "id": "hero_shaolin_gunseng",
+    "name": "棍僧",
+    "kind": "hero",
+    "glyph": "棍",
+    "color": "#b88a3a",
+    "sect": "sect_shaolin",
+    "star": 1,
+    "description": "前排。一棍扫开身前的敌人；队友用音功或刀法时，补一棍打晕目标。",
+    "skills": ["skill_shaolin_hengsao", "skill_shaolin_banghe"],
+    "stats": { "hp": 2100, "mp_max": 70, "atk": 85, "iat": 20, "def": 100, "idr": 65, "attack_interval": 1.0, "range": 1, "move_interval": 0.42, "crit": 0.05 }
+  },
+  {
     "id": "hero_shaolin_luohan",
     "name": "罗汉僧",
     "kind": "hero",
     "glyph": "罗",
     "color": "#c8a040",
-    "tags": ["sect_shaolin"],
+    "sect": "sect_shaolin",
+    "star": 2,
+    "description": "前排。一掌把敌人打退并定住，给队友创造机会。",
     "skills": ["skill_shaolin_fumozhang", "skill_shaolin_jinzhongzhao"],
     "stats": { "hp": 2600, "mp_max": 60, "atk": 95, "iat": 40, "def": 120, "idr": 80, "attack_interval": 1.0, "range": 1, "move_interval": 0.42, "crit": 0.05 }
   },
@@ -15,9 +29,47 @@
     "kind": "hero",
     "glyph": "刚",
     "color": "#d8902c",
-    "tags": ["sect_shaolin"],
+    "sect": "sect_shaolin",
+    "star": 3,
+    "description": "前排。把一片敌人引到自己身上，连死士也会被引开。",
     "skills": ["skill_shaolin_shizihou", "skill_shaolin_numu"],
-    "stats": { "hp": 3200, "mp_max": 100, "atk": 80, "iat": 50, "def": 140, "idr": 95, "attack_interval": 1.1, "range": 1, "move_interval": 0.45, "crit": 0.05 }
+    "stats": { "hp": 3600, "mp_max": 100, "atk": 90, "iat": 50, "def": 150, "idr": 100, "attack_interval": 1.1, "range": 1, "move_interval": 0.45, "crit": 0.05 }
+  },
+  {
+    "id": "hero_shaolin_bore",
+    "name": "般若首座",
+    "kind": "hero",
+    "glyph": "般",
+    "color": "#e0a848",
+    "sect": "sect_shaolin",
+    "star": 4,
+    "description": "前排。重掌破防，还能给身边的人罩护盾。",
+    "skills": ["skill_shaolin_borezhang", "skill_shaolin_huti"],
+    "stats": { "hp": 4300, "mp_max": 80, "atk": 150, "iat": 60, "def": 160, "idr": 115, "attack_interval": 1.0, "range": 1, "move_interval": 0.42, "crit": 0.1 }
+  },
+  {
+    "id": "hero_shaolin_fangzhang",
+    "name": "少林方丈",
+    "kind": "hero",
+    "glyph": "丈",
+    "color": "#f0c050",
+    "sect": "sect_shaolin",
+    "star": 5,
+    "description": "前排。一声狮吼震晕一片，身边的人都更耐打。",
+    "skills": ["skill_shaolin_shihou", "skill_shaolin_yijin"],
+    "stats": { "hp": 5200, "mp_max": 90, "atk": 120, "iat": 190, "def": 180, "idr": 160, "attack_interval": 1.0, "range": 1, "move_interval": 0.42, "crit": 0.1 }
+  },
+  {
+    "id": "hero_wudang_xunshan",
+    "name": "巡山道人",
+    "kind": "hero",
+    "glyph": "巡",
+    "color": "#4a8f9a",
+    "sect": "sect_wudang",
+    "star": 1,
+    "description": "辅助。绵掌把敌人送远，定期给身边的侠客补内力。",
+    "skills": ["skill_wudang_mianzhang", "skill_wudang_chuangong"],
+    "stats": { "hp": 1700, "mp_max": 60, "atk": 25, "iat": 90, "def": 70, "idr": 90, "attack_interval": 0.9, "range": 1, "move_interval": 0.4, "crit": 0.05 }
   },
   {
     "id": "hero_wudang_shouzuo",
@@ -25,9 +77,11 @@
     "kind": "hero",
     "glyph": "首",
     "color": "#3a8f84",
-    "tags": ["sect_wudang"],
+    "sect": "sect_wudang",
+    "star": 2,
+    "description": "近战输出。队友把敌人打退时，马上补一道剑气。",
     "skills": ["skill_wudang_liangyi", "skill_wudang_zhuiji"],
-    "stats": { "hp": 1500, "mp_max": 90, "atk": 40, "iat": 130, "def": 60, "idr": 90, "attack_interval": 0.8, "range": 1, "move_interval": 0.4, "crit": 0.15 }
+    "stats": { "hp": 1700, "mp_max": 90, "atk": 40, "iat": 130, "def": 65, "idr": 95, "attack_interval": 0.8, "range": 1, "move_interval": 0.4, "crit": 0.15 }
   },
   {
     "id": "hero_wudang_qingfeng",
@@ -35,9 +89,47 @@
     "kind": "hero",
     "glyph": "清",
     "color": "#5aa8b8",
-    "tags": ["sect_wudang"],
+    "sect": "sect_wudang",
+    "star": 3,
+    "description": "辅助。治疗伤得最重的人；队友用剑气或音功时，替身边的人解除减益、回一口气血。",
     "skills": ["skill_wudang_huichun", "skill_wudang_qingxin"],
-    "stats": { "hp": 1300, "mp_max": 60, "atk": 30, "iat": 100, "def": 50, "idr": 90, "attack_interval": 1.0, "range": 3, "move_interval": 0.45, "crit": 0.05 }
+    "stats": { "hp": 1700, "mp_max": 60, "atk": 30, "iat": 125, "def": 60, "idr": 100, "attack_interval": 1.0, "range": 3, "move_interval": 0.45, "crit": 0.05 }
+  },
+  {
+    "id": "hero_wudang_xuanzhen",
+    "name": "玄真子",
+    "kind": "hero",
+    "glyph": "玄",
+    "color": "#2f7f9a",
+    "sect": "sect_wudang",
+    "star": 4,
+    "description": "范围输出。剑气罩住一片，队友放剑气时再补一道。",
+    "skills": ["skill_wudang_zhenwu", "skill_wudang_gongming"],
+    "stats": { "hp": 2100, "mp_max": 90, "atk": 40, "iat": 200, "def": 75, "idr": 120, "attack_interval": 0.9, "range": 3, "move_interval": 0.42, "crit": 0.15 }
+  },
+  {
+    "id": "hero_wudang_zhangmen",
+    "name": "武当掌门",
+    "kind": "hero",
+    "glyph": "掌",
+    "color": "#1f9a8a",
+    "sect": "sect_wudang",
+    "star": 5,
+    "description": "控制兼治疗。把一片敌人困在原地，定期治疗身边的人。",
+    "skills": ["skill_wudang_taiji", "skill_wudang_chunyang"],
+    "stats": { "hp": 2900, "mp_max": 90, "atk": 50, "iat": 240, "def": 100, "idr": 150, "attack_interval": 0.9, "range": 3, "move_interval": 0.42, "crit": 0.15 }
+  },
+  {
+    "id": "hero_tangmen_feidao",
+    "name": "飞刀手",
+    "kind": "hero",
+    "glyph": "飞",
+    "color": "#8f6ab8",
+    "sect": "sect_tangmen",
+    "star": 1,
+    "description": "远程。给离城门最近的敌人留下标记，队友出招时补一刀。",
+    "skills": ["skill_tangmen_zhuihun", "skill_tangmen_budao"],
+    "stats": { "hp": 900, "mp_max": 70, "atk": 95, "iat": 20, "def": 35, "idr": 40, "attack_interval": 1.0, "range": 5, "move_interval": 0.45, "crit": 0.15 }
   },
   {
     "id": "hero_tangmen_anqi",
@@ -45,7 +137,9 @@
     "kind": "hero",
     "glyph": "暗",
     "color": "#7a55a8",
-    "tags": ["sect_tangmen"],
+    "sect": "sect_tangmen",
+    "star": 2,
+    "description": "远程。专打被定身的敌人，自己也能把人定住。",
     "skills": ["skill_tangmen_poxue", "skill_tangmen_fengxue"],
     "stats": { "hp": 1100, "mp_max": 80, "atk": 115, "iat": 30, "def": 40, "idr": 50, "attack_interval": 0.9, "range": 5, "move_interval": 0.45, "crit": 0.2 }
   },
@@ -55,9 +149,35 @@
     "kind": "hero",
     "glyph": "毒",
     "color": "#5f8f3a",
-    "tags": ["sect_tangmen"],
+    "sect": "sect_tangmen",
+    "star": 3,
+    "description": "范围输出。在人堆里放毒，对中毒的敌人伤害更高。",
     "skills": ["skill_tangmen_duwu", "skill_tangmen_dujing"],
-    "stats": { "hp": 1150, "mp_max": 90, "atk": 30, "iat": 95, "def": 40, "idr": 60, "attack_interval": 1.0, "range": 4, "move_interval": 0.48, "crit": 0.05 }
+    "stats": { "hp": 1350, "mp_max": 80, "atk": 30, "iat": 130, "def": 45, "idr": 70, "attack_interval": 1.0, "range": 4, "move_interval": 0.48, "crit": 0.05 }
+  },
+  {
+    "id": "hero_tangmen_yingshi",
+    "name": "唐门影使",
+    "kind": "hero",
+    "glyph": "影",
+    "color": "#5a3f8f",
+    "sect": "sect_tangmen",
+    "star": 4,
+    "description": "远程。给敌人留标记，再用夺命镖收掉。",
+    "skills": ["skill_tangmen_duoming", "skill_tangmen_zhuiying"],
+    "stats": { "hp": 1500, "mp_max": 80, "atk": 175, "iat": 40, "def": 55, "idr": 65, "attack_interval": 0.8, "range": 5, "move_interval": 0.42, "crit": 0.25 }
+  },
+  {
+    "id": "hero_tangmen_menzhu",
+    "name": "唐门门主",
+    "kind": "hero",
+    "glyph": "主",
+    "color": "#a04fb8",
+    "sect": "sect_tangmen",
+    "star": 5,
+    "description": "范围输出。飞针罩住一片，队友放毒放暗器时引爆毒性。",
+    "skills": ["skill_tangmen_lihua", "skill_tangmen_dubao"],
+    "stats": { "hp": 1900, "mp_max": 80, "atk": 200, "iat": 180, "def": 65, "idr": 85, "attack_interval": 0.9, "range": 5, "move_interval": 0.42, "crit": 0.2 }
   },
   {
     "id": "hero_free_daoke",
@@ -65,8 +185,31 @@
     "kind": "hero",
     "glyph": "刀",
     "color": "#7f8790",
-    "tags": [],
+    "star": 2,
+    "description": "近战输出。队友出掌时跟上一刀，破开敌人的防御。",
     "skills": ["skill_free_duanshui", "skill_free_chengshi"],
-    "stats": { "hp": 1800, "mp_max": 90, "atk": 135, "iat": 30, "def": 70, "idr": 55, "attack_interval": 0.9, "range": 1, "move_interval": 0.36, "crit": 0.2 }
+    "stats": { "hp": 1900, "mp_max": 90, "atk": 135, "iat": 30, "def": 75, "idr": 60, "attack_interval": 0.9, "range": 1, "move_interval": 0.36, "crit": 0.2 }
+  },
+  {
+    "id": "hero_free_zuigai",
+    "name": "醉丐",
+    "kind": "hero",
+    "glyph": "醉",
+    "color": "#9a7a5a",
+    "star": 3,
+    "description": "近战输出。一掌拍开一片，越打伤害越高。",
+    "skills": ["skill_free_fanjiang", "skill_free_zuili"],
+    "stats": { "hp": 2900, "mp_max": 70, "atk": 150, "iat": 40, "def": 95, "idr": 80, "attack_interval": 1.0, "range": 1, "move_interval": 0.4, "crit": 0.15 }
+  },
+  {
+    "id": "hero_free_wuming",
+    "name": "无名剑客",
+    "kind": "hero",
+    "glyph": "剑",
+    "color": "#5f6a78",
+    "star": 4,
+    "description": "近战输出。队友放暗器或剑气时赶到目标身边补一剑。",
+    "skills": ["skill_free_fenghou", "skill_free_tingfeng"],
+    "stats": { "hp": 2600, "mp_max": 80, "atk": 215, "iat": 40, "def": 85, "idr": 80, "attack_interval": 0.8, "range": 1, "move_interval": 0.34, "crit": 0.3 }
   }
 ]

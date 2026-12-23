@@ -19,7 +19,7 @@ func test_parse_b1_counts() -> void:
 
 
 func test_areas_sorted_left_to_right() -> void:
-	var r := MapParser.parse(_rows("map_three_lanes"))
+	var r := MapParser.parse(_rows("map_xuedao"))
 	check(r.ok(), "B2 地图应当解析成功")
 	if not r.ok():
 		return
@@ -62,13 +62,21 @@ func test_spawn_must_reach_gate() -> void:
 	check_contains(r.errors, "走不到任何城门", "报错说明原因")
 
 
-func test_capacity() -> void:
-	var r := MapParser.parse(_rows("map_bench_open"))
-	var errors := MapParser.check_capacity(r.map, 121, 10)
-	check_contains(errors, "放不下 121 个敌人", "出生区容量")
-	errors = MapParser.check_capacity(r.map, 10, 121)
-	check_contains(errors, "放不下上阵上限 121 人", "部署区容量")
-	check_eq(MapParser.check_capacity(r.map, 120, 120).size(), 0, "刚好放得下")
+## 一片连着的城门算一路，每格归走路最近的那片城门
+func test_lanes() -> void:
+	var r := MapParser.parse(PackedStringArray([
+		"EEE##EEE",
+		"...##...",
+		"........",
+		"AAA##AAA",
+		"#GG##GG#",
+	]))
+	check_eq(r.map.gate_areas.size(), 2, "两片城门")
+	check_eq(r.map.lane_of[0], 0, "左上角归左路")
+	check_eq(r.map.lane_of[7], 1, "右上角归右路")
+	check_eq(r.map.lane_of[3], -1, "墙不归任何一路")
+	check_eq(ModLoader.default_data().map_def("map_xuedao").battle_map.lane_names, \
+			PackedStringArray(["左路", "中路", "右路"]), "没写名字时的默认名字")
 
 
 func test_walk_masks() -> void:

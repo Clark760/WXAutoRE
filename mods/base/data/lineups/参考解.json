@@ -1,0 +1,109 @@
+[
+  {
+    "id": "ref_stage_01",
+    "name": "参考解·山门试炼（1 级，10 人）",
+    "units": [
+      { "unit": "hero_shaolin_gunseng", "count": 1 },
+      { "unit": "hero_tangmen_anqi", "count": 1 },
+      { "unit": "disciple_shaolin_wuseng", "count": 5 },
+      { "unit": "disciple_tangmen_dizi", "count": 3 }
+    ]
+  },
+  {
+    "id": "ref_stage_02",
+    "name": "参考解·黑风寨（2 级，15 人）",
+    "units": [
+      { "unit": "hero_shaolin_luohan", "count": 1, "area": 0 },
+      { "unit": "hero_free_daoke", "count": 1, "area": 0 },
+      { "unit": "disciple_shaolin_wuseng", "count": 4, "area": 0 },
+      { "unit": "disciple_tangmen_dizi", "count": 2, "area": 0 },
+      { "unit": "hero_shaolin_gunseng", "count": 1, "area": 1 },
+      { "unit": "hero_tangmen_anqi", "count": 1, "area": 1 },
+      { "unit": "disciple_shaolin_wuseng", "count": 4, "area": 1 },
+      { "unit": "disciple_tangmen_dizi", "count": 1, "area": 1 }
+    ]
+  },
+  {
+    "id": "ref_stage_03",
+    "name": "参考解·寨主（3 级，22 人）",
+    "units": [
+      { "unit": "hero_shaolin_luohan", "count": 1, "area": 0 },
+      { "unit": "hero_wudang_shouzuo", "count": 1, "area": 0 },
+      { "unit": "hero_free_daoke", "count": 1, "area": 0 },
+      { "unit": "disciple_shaolin_wuseng", "count": 4, "area": 0 },
+      { "unit": "disciple_tangmen_dizi", "count": 3, "area": 0 },
+      { "unit": "hero_shaolin_jingang", "count": 1, "area": 1 },
+      { "unit": "hero_free_zuigai", "count": 1, "area": 1 },
+      { "unit": "hero_shaolin_gunseng", "count": 1, "area": 1 },
+      { "unit": "hero_tangmen_anqi", "count": 1, "area": 1 },
+      { "unit": "disciple_shaolin_wuseng", "count": 4, "area": 1 },
+      { "unit": "disciple_tangmen_dizi", "count": 2, "area": 1 },
+      { "unit": "disciple_shaolin_wuseng", "count": 2, "area": 2 }
+    ]
+  },
+  {
+    "id": "ref_stage_04",
+    "name": "参考解·魔教先锋（4 级，30 人）",
+    "units": [
+      { "unit": "hero_shaolin_luohan", "count": 1, "area": 0 },
+      { "unit": "hero_wudang_shouzuo", "count": 1, "area": 0 },
+      { "unit": "hero_free_daoke", "count": 1, "area": 0 },
+      { "unit": "disciple_shaolin_wuseng", "count": 4, "area": 0 },
+      { "unit": "disciple_tangmen_dizi", "count": 3, "area": 0 },
+      { "unit": "hero_shaolin_jingang", "count": 1, "area": 1 },
+      { "unit": "hero_tangmen_dushi", "count": 1, "area": 1 },
+      { "unit": "hero_wudang_qingfeng", "count": 1, "area": 1 },
+      { "unit": "disciple_shaolin_wuseng", "count": 4, "area": 1 },
+      { "unit": "disciple_tangmen_dizi", "count": 4, "area": 1 },
+      { "unit": "hero_shaolin_gunseng", "count": 1, "area": 2 },
+      { "unit": "hero_tangmen_anqi", "count": 1, "area": 2 },
+      { "unit": "disciple_shaolin_wuseng", "count": 4, "area": 2 },
+      { "unit": "disciple_tangmen_dizi", "count": 3, "area": 2 }
+    ]
+  },
+  {
+    "id": "ref_stage_05",
+    "name": "参考解·魔教大营（5 级，40 人）",
+    "units": [
+      { "unit": "hero_shaolin_luohan", "count": 1, "area": 0 },
+      { "unit": "hero_wudang_shouzuo", "count": 1, "area": 0 },
+      { "unit": "disciple_shaolin_wuseng", "count": 4, "area": 0 },
+      { "unit": "disciple_tangmen_dizi", "count": 4, "area": 0 },
+      { "unit": "hero_shaolin_jingang", "count": 1, "area": 1 },
+      { "unit": "hero_shaolin_bore", "count": 1, "area": 1 },
+      { "unit": "hero_free_daoke", "count": 1, "area": 1 },
+      { "unit": "hero_tangmen_dushi", "count": 1, "area": 1 },
+      { "unit": "hero_wudang_qingfeng", "count": 1, "area": 1 },
+      { "unit": "disciple_shaolin_wuseng", "count": 7, "area": 1 },
+      { "unit": "disciple_tangmen_dizi", "count": 8, "area": 1 },
+      { "unit": "hero_shaolin_gunseng", "count": 1, "area": 2 },
+      { "unit": "hero_tangmen_anqi", "count": 1, "area": 2 },
+      { "unit": "disciple_shaolin_wuseng", "count": 4, "area": 2 },
+      { "unit": "disciple_tangmen_dizi", "count": 4, "area": 2 }
+    ]
+  },
+  {
+    "id": "ref_stage_06",
+    "name": "参考解·血刀护法（6 级，50 人）",
+    "units": [
+      { "unit": "hero_shaolin_luohan", "count": 1, "area": 0 },
+      { "unit": "hero_wudang_shouzuo", "count": 1, "area": 0 },
+      { "unit": "hero_wudang_xuanzhen", "count": 1, "area": 0 },
+      { "unit": "hero_free_daoke", "count": 1, "area": 0 },
+      { "unit": "disciple_shaolin_wuseng", "count": 8, "area": 0 },
+      { "unit": "disciple_tangmen_dizi", "count": 5, "area": 0 },
+      { "unit": "hero_shaolin_jingang", "count": 1, "area": 1 },
+      { "unit": "hero_shaolin_bore", "count": 1, "area": 1 },
+      { "unit": "hero_wudang_qingfeng", "count": 1, "area": 1 },
+      { "unit": "hero_tangmen_dushi", "count": 1, "area": 1 },
+      { "unit": "disciple_shaolin_wuseng", "count": 9, "area": 1 },
+      { "unit": "disciple_tangmen_dizi", "count": 4, "area": 1 },
+      { "unit": "hero_shaolin_gunseng", "count": 1, "area": 2 },
+      { "unit": "hero_free_zuigai", "count": 1, "area": 2 },
+      { "unit": "hero_tangmen_anqi", "count": 1, "area": 2 },
+      { "unit": "hero_tangmen_menzhu", "count": 1, "area": 2 },
+      { "unit": "disciple_shaolin_wuseng", "count": 8, "area": 2 },
+      { "unit": "disciple_tangmen_dizi", "count": 4, "area": 2 }
+    ]
+  }
+]

@@ -3,6 +3,7 @@
     "id": "hero_new_fire",
     "name": "烈焰使",
     "kind": "hero",
+    "star": 3,
     "glyph": "焰",
     "color": "#d05030",
     "skills": [

@@ -28,6 +28,12 @@ var deploy_cells: PackedInt32Array = PackedInt32Array()
 var spawn_areas: Array[PackedInt32Array] = []
 var deploy_areas: Array[PackedInt32Array] = []
 
+## 一路对应一片连着的城门格，从左到右（设计文档 6.7 的预警、敌情汇总按路算）
+var gate_areas: Array[PackedInt32Array] = []
+## 每格属于哪一路：离它最近（按走路）的那片城门。墙和走不到城门的格子是 -1
+var lane_of: PackedInt32Array = PackedInt32Array()
+var lane_names: PackedStringArray = PackedStringArray()
+
 var q_min: int = 0
 var q_max: int = 0
 

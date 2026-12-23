@@ -236,6 +236,20 @@ static func _convert(f: FieldSpec, v: Variant, path: String, ctx: LoadContext) -
 					ctx.error("%s[%d]" % [path, k], "应当是 %s 之一，实际是%s" % [" / ".join(f.options), describe(v[k])])
 					return [false, null]
 			return [true, (v as Array).duplicate()]
+		K.NUMBER_LIST:
+			if t != TYPE_ARRAY:
+				ctx.error(path, "应当是一个数字列表 [ … ]，实际是%s" % describe(v))
+				return [false, null]
+			var numbers := PackedFloat64Array()
+			for k in (v as Array).size():
+				if typeof(v[k]) != TYPE_INT and typeof(v[k]) != TYPE_FLOAT:
+					ctx.error("%s[%d]" % [path, k], "应当是数字，实际是%s" % describe(v[k]))
+					return [false, null]
+				if float(v[k]) < 0.0:
+					ctx.error("%s[%d]" % [path, k], "不能是负数，实际是 %s" % FieldSpec._num(float(v[k])))
+					return [false, null]
+				numbers.append(float(v[k]))
+			return [true, numbers]
 		K.ROWS:
 			if t != TYPE_ARRAY:
 				ctx.error(path, "应当是字符串列表 [ \"...\", \"...\" ]，实际是%s" % describe(v))
@@ -265,6 +279,8 @@ static func _apply_default(f: FieldSpec, obj: Object) -> void:
 		v = int(v)
 	elif f.kind == K.FLOAT:
 		v = float(v)
+	elif f.kind == K.NUMBER_LIST:
+		v = PackedFloat64Array(v)
 	obj.set(f.prop, v)
 
 

@@ -15,12 +15,12 @@
   {
     "id": "skill_shaolin_jinzhongzhao",
     "name": "金钟罩",
-    "description": "气血过半时护住自己。",
-    "trigger": "hp_below",
-    "trigger_params": { "ratio": 0.5 },
+    "description": "定期运起硬功护住自己，附近没有敌人就不放。",
+    "trigger": "periodic",
+    "trigger_params": { "interval": 10 },
     "target": { "selector": "self" },
     "effects": [
-      { "op": "shield", "base": 500, "ratio": 4.0, "scale": "atk", "duration": 10 }
+      { "op": "shield", "base": 200, "ratio": 2.0, "scale": "atk", "duration": 6 }
     ]
   },
   {
@@ -49,5 +49,78 @@
       { "op": "apply_buff", "buff": "buff_tongchou" }
     ],
     "cooldown": 2
+  },
+  {
+    "id": "skill_shaolin_hengsao",
+    "name": "横扫千军",
+    "description": "一棍扫开身前的敌人，把他们推远一步。",
+    "tags": ["skill_knockback"],
+    "trigger": "mp_full",
+    "target": { "selector": "enemies_around_target", "radius": 1, "min_count": 2 },
+    "effects": [
+      { "op": "damage", "type": "external", "base": 30, "ratio": 0.8 },
+      { "op": "knockback", "distance": 1 }
+    ]
+  },
+  {
+    "id": "skill_shaolin_banghe",
+    "name": "当头棒喝",
+    "description": "连携：队友用音功或刀法时，对同一个目标补上一棍，把他打晕。",
+    "trigger": "ally_cast",
+    "trigger_params": { "skill_tags": ["skill_sonic", "skill_blade"], "radius": 5 },
+    "target": { "selector": "event_target", "range": 4 },
+    "effects": [
+      { "op": "damage", "type": "external", "base": 60, "ratio": 1.2 },
+      { "op": "apply_buff", "buff": "buff_xuanyun" }
+    ],
+    "cooldown": 4
+  },
+  {
+    "id": "skill_shaolin_borezhang",
+    "name": "般若掌",
+    "description": "重掌震开身前敌人的防御。",
+    "tags": ["skill_palm"],
+    "trigger": "mp_full",
+    "target": { "selector": "enemies_around_target", "radius": 1 },
+    "effects": [
+      { "op": "apply_buff", "buff": "buff_pofang" },
+      { "op": "damage", "type": "external", "base": 100, "ratio": 1.6 }
+    ],
+    "cast_time": 0.2
+  },
+  {
+    "id": "skill_shaolin_huti",
+    "name": "金刚护体",
+    "description": "定期给身边的同伴罩上护盾，附近没有敌人就不放。",
+    "trigger": "periodic",
+    "trigger_params": { "interval": 8 },
+    "target": { "selector": "allies_around_self", "radius": 2, "min_count": 2 },
+    "effects": [
+      { "op": "shield", "base": 150, "ratio": 1.2, "scale": "atk", "duration": 6 }
+    ]
+  },
+  {
+    "id": "skill_shaolin_shihou",
+    "name": "佛门狮吼",
+    "description": "一声大吼，震晕一片敌人。",
+    "tags": ["skill_sonic"],
+    "trigger": "mp_full",
+    "target": { "selector": "enemies_around_target", "radius": 2, "min_count": 3 },
+    "effects": [
+      { "op": "damage", "type": "internal", "base": 80, "ratio": 1.3 },
+      { "op": "apply_buff", "buff": "buff_xuanyun" }
+    ],
+    "cast_time": 0.3
+  },
+  {
+    "id": "skill_shaolin_yijin",
+    "name": "易筋经",
+    "description": "定期让身边的同伴少受伤害，附近没有敌人就不放。",
+    "trigger": "periodic",
+    "trigger_params": { "interval": 6 },
+    "target": { "selector": "allies_around_self", "radius": 3 },
+    "effects": [
+      { "op": "apply_buff", "buff": "buff_yijin" }
+    ]
   }
 ]

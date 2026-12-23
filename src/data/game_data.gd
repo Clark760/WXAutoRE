@@ -54,6 +54,18 @@ func skill(id: String) -> SkillDef:
 	return table("skills").get(id)
 
 
+func sect(id: String) -> SectDef:
+	return table("sects").get(id)
+
+
+func chapter(id: String) -> ChapterDef:
+	return table("chapters").get(id)
+
+
+func economy() -> EconomyDef:
+	return singles.get("economy")
+
+
 func next_tag_bit(kind: String) -> int:
 	var bit: int = _tag_bits.get(kind, 0)
 	_tag_bits[kind] = bit + 1
@@ -66,11 +78,28 @@ func formulas() -> FormulasDef:
 
 ## 按 id 排序的调试场景
 func scenarios_sorted() -> Array:
-	var ids: Array = table("scenarios").keys()
+	return sorted("scenarios")
+
+
+## 某个类型的全部记录，按 id 排序：结果和加载顺序无关，需要稳定顺序的地方（卡池、列表）都用它
+func sorted(type_id: String) -> Array:
+	var ids: Array = table(type_id).keys()
 	ids.sort()
-	var out: Array = []
-	for id in ids:
-		out.append(table("scenarios")[id])
+	return ids.map(func(id: String) -> GameDef: return table(type_id)[id])
+
+
+## 侠客按星级、id 排序
+func heroes() -> Array:
+	var out: Array = sorted("units").filter(func(d: UnitDef) -> bool: return d.kind == "hero")
+	out.sort_custom(func(a: UnitDef, b: UnitDef) -> bool: return a.star < b.star if a.star != b.star else a.id < b.id)
+	return out
+
+
+## 能招的弟子：有门派的在前，按 id 排序
+func disciples() -> Array:
+	var out: Array = sorted("units").filter(func(d: UnitDef) -> bool: return d.kind == "disciple")
+	out.sort_custom(func(a: UnitDef, b: UnitDef) -> bool:
+		return a.sect != "" if (a.sect != "") != (b.sect != "") else a.id < b.id)
 	return out
 
 

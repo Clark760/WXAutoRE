@@ -41,7 +41,8 @@ var overlay: bool = false:
 
 var _map_layer: MapLayer
 var _cast_layer: CastLayer
-var _atlas: GlyphAtlas
+## 棋子贴图；外面可以在加进场景树之前换成共用的一份
+var atlas: GlyphAtlas
 var _pixel: PackedVector2Array = PackedVector2Array()
 ## 每个单位当前画在哪，CastLayer 也用它（同一个数组，不能换掉）
 var _unit_pos: PackedVector2Array = PackedVector2Array()
@@ -55,9 +56,10 @@ var _hp_buffer: PackedFloat32Array = PackedFloat32Array()
 func _ready() -> void:
 	_map_layer = MapLayer.new()
 	add_child(_map_layer)
-	_atlas = GlyphAtlas.new()
-	add_child(_atlas)
-	_atlas.textures_ready.connect(_apply_textures)
+	if atlas == null:
+		atlas = GlyphAtlas.new()
+		add_child(atlas)
+	atlas.textures_ready.connect(_apply_textures)
 	_cast_layer = CastLayer.new()
 	_cast_layer.z_index = 10
 	add_child(_cast_layer)
@@ -74,10 +76,8 @@ func bind(p_sim: BattleSim) -> void:
 		_hp_mm = null
 	sim = p_sim
 	var map: BattleMap = sim.map
-	_pixel.resize(map.cell_count)
-	for c in map.cell_count:
-		_pixel[c] = map.to_pixel(c, HEX_SIZE)
-	_map_layer.setup(sim, _pixel, HEX_SIZE)
+	_pixel = MapLayer.cell_pixels(map, HEX_SIZE)
+	_map_layer.setup(map, _pixel, HEX_SIZE, sim)
 
 	var st: BattleState = sim.st
 	for d in st.defs.size():
@@ -87,7 +87,7 @@ func bind(p_sim: BattleSim) -> void:
 				indices.append(i)
 		var node := MultiMeshInstance2D.new()
 		node.multimesh = _make_multimesh(indices.size())
-		node.texture = _atlas.texture_for(st.defs[d])
+		node.texture = atlas.texture_for(st.defs[d])
 		add_child(node)
 		var buffer := PackedFloat32Array()
 		buffer.resize(indices.size() * FLOATS_PER_INSTANCE)
@@ -102,7 +102,7 @@ func bind(p_sim: BattleSim) -> void:
 	_unit_pos = PackedVector2Array()
 	_unit_pos.resize(st.unit_count)
 	_cast_layer.setup(sim, _unit_pos, HEX_SIZE * UNIT_SCALE)
-	_atlas.build(st.defs)
+	atlas.build(st.defs)
 
 
 func _discard(node: Node) -> void:
@@ -110,11 +110,13 @@ func _discard(node: Node) -> void:
 	node.queue_free()
 
 
+## 单位这一帧画在哪
+func unit_position(unit: int) -> Vector2:
+	return _unit_pos[unit]
+
+
 func map_size() -> Vector2:
-	var max_p := Vector2.ZERO
-	for p in _pixel:
-		max_p = max_p.max(p)
-	return max_p + Vector2(HEX_SIZE, HEX_SIZE) * 2.0
+	return MapLayer.pixel_size(_pixel, HEX_SIZE)
 
 
 ## render_time：逻辑时间 + 累加器里还没走完的那一截。
@@ -223,9 +225,13 @@ func _make_multimesh(count: int) -> MultiMesh:
 	quad.size = Vector2(1.0, 1.0)
 	mm.mesh = quad
 	mm.instance_count = count
+	# 2D 里画布只在节点刚画时算一次范围，之后单位走远了也不更新：
+	# 不写死成整张地图的话，镜头一拉近，整批单位都会被当成"在画面外"而不画
+	var area := Rect2(Vector2.ZERO, map_size()).grow(HEX_SIZE * 2.0)
+	mm.custom_aabb = AABB(Vector3(area.position.x, area.position.y, -1.0), Vector3(area.size.x, area.size.y, 2.0))
 	return mm
 
 
 func _apply_textures() -> void:
 	for g in _groups:
-		(g["node"] as MultiMeshInstance2D).texture = _atlas.texture_for(g["def"])
+		(g["node"] as MultiMeshInstance2D).texture = atlas.texture_for(g["def"])

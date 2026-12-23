@@ -40,12 +40,89 @@
   {
     "id": "skill_wudang_qingxin",
     "name": "清心咒",
-    "description": "定期给身边的同伴解除减益。",
-    "trigger": "periodic",
-    "trigger_params": { "interval": 5 },
+    "description": "连携：队友用剑气或音功时，替身边的同伴解除减益，再回一口气血。",
+    "tags": ["skill_heal"],
+    "trigger": "ally_cast",
+    "trigger_params": { "skill_tags": ["skill_sword_qi", "skill_sonic"], "radius": 6 },
     "target": { "selector": "allies_around_self", "radius": 4 },
     "effects": [
-      { "op": "remove_buff", "kind": "debuff" }
+      { "op": "remove_buff", "kind": "debuff" },
+      { "op": "heal", "base": 60, "ratio": 0.6 }
+    ],
+    "cooldown": 4
+  },
+  {
+    "id": "skill_wudang_mianzhang",
+    "name": "绵掌",
+    "description": "柔劲把目标送出一步，并让他走不快。",
+    "tags": ["skill_palm", "skill_knockback"],
+    "trigger": "mp_full",
+    "target": { "selector": "attack_target" },
+    "effects": [
+      { "op": "damage", "type": "internal", "base": 30, "ratio": 0.9 },
+      { "op": "knockback", "distance": 1 },
+      { "op": "apply_buff", "buff": "buff_chizhi" }
+    ]
+  },
+  {
+    "id": "skill_wudang_chuangong",
+    "name": "传功",
+    "description": "定期给身边的侠客补一点内力，附近没有敌人就不放。",
+    "trigger": "periodic",
+    "trigger_params": { "interval": 6 },
+    "target": { "selector": "allies_around_self", "radius": 3 },
+    "effects": [
+      { "op": "mp_change", "amount": 12 }
+    ]
+  },
+  {
+    "id": "skill_wudang_zhenwu",
+    "name": "真武剑阵",
+    "description": "剑气罩住一片敌人。",
+    "tags": ["skill_sword_qi"],
+    "trigger": "mp_full",
+    "target": { "selector": "densest_enemies", "range": 4, "radius": 2, "min_count": 3 },
+    "effects": [
+      { "op": "damage", "type": "internal", "base": 70, "ratio": 1.3 }
+    ],
+    "cast_time": 0.3
+  },
+  {
+    "id": "skill_wudang_gongming",
+    "name": "剑气共鸣",
+    "description": "连携：队友放出剑气时，对同一个目标再补一道。",
+    "tags": ["skill_sword_qi"],
+    "trigger": "ally_cast",
+    "trigger_params": { "skill_tags": ["skill_sword_qi"], "radius": 6 },
+    "target": { "selector": "event_target", "range": 8 },
+    "effects": [
+      { "op": "damage", "type": "internal", "base": 100, "ratio": 1.8 }
+    ],
+    "cooldown": 4
+  },
+  {
+    "id": "skill_wudang_taiji",
+    "name": "太极图",
+    "description": "把一片敌人困在原地。",
+    "tags": ["skill_sword_qi"],
+    "trigger": "mp_full",
+    "target": { "selector": "densest_enemies", "range": 4, "radius": 2, "min_count": 3 },
+    "effects": [
+      { "op": "damage", "type": "internal", "base": 80, "ratio": 1.3 },
+      { "op": "apply_buff", "buff": "buff_dingshen" }
+    ],
+    "cast_time": 0.3
+  },
+  {
+    "id": "skill_wudang_chunyang",
+    "name": "纯阳无极",
+    "description": "定期治疗身边受伤的同伴，都没伤就不放。",
+    "tags": ["skill_heal"],
+    "trigger": "periodic",
+    "trigger_params": { "interval": 6 },
+    "target": { "selector": "allies_around_self", "radius": 3, "max_hp_ratio": 0.85 },
+    "effects": [
+      { "op": "heal", "base": 80, "ratio": 0.9 }
     ]
   }
 ]

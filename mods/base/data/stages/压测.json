@@ -11,7 +11,7 @@
   {
     "id": "stage_bench_b2",
     "name": "压测 B2",
-    "map": "map_three_lanes",
+    "map": "map_xuedao",
     "enemies": [
       { "unit": "enemy_boss_xuedao", "count": 1 },
       { "unit": "enemy_cult_elder", "count": 4 },
@@ -33,7 +33,7 @@
   {
     "id": "stage_bench_b4",
     "name": "压测 B4",
-    "map": "map_three_lanes",
+    "map": "map_xuedao",
     "enemies": [
       { "unit": "enemy_cultist", "count": 160 },
       { "unit": "enemy_cult_deathsworn", "count": 20 },

@@ -45,5 +45,89 @@
     "effects": [
       { "op": "apply_buff", "buff": "buff_dujing" }
     ]
+  },
+  {
+    "id": "skill_tangmen_zhuihun",
+    "name": "追魂飞刀",
+    "description": "一刀钉在离城门最近的敌人身上，留下标记。",
+    "tags": ["skill_hidden_weapon"],
+    "trigger": "mp_full",
+    "target": { "selector": "closest_to_gate_enemy", "range": 6 },
+    "effects": [
+      { "op": "apply_buff", "buff": "buff_biaoji" },
+      { "op": "damage", "type": "external", "base": 40, "ratio": 1.4 }
+    ]
+  },
+  {
+    "id": "skill_tangmen_budao",
+    "name": "补刀",
+    "description": "连携：队友出掌或出刀时，朝同一个目标补一把飞刀。",
+    "tags": ["skill_hidden_weapon"],
+    "trigger": "ally_cast",
+    "trigger_params": { "skill_tags": ["skill_palm", "skill_blade"], "radius": 6 },
+    "target": { "selector": "event_target", "range": 8 },
+    "effects": [
+      { "op": "damage", "type": "external", "base": 60, "ratio": 1.4 }
+    ],
+    "cooldown": 4
+  },
+  {
+    "id": "skill_tangmen_duoming",
+    "name": "夺命镖",
+    "description": "只打被标记的敌人，威力极大；没有标记就攥着不放。",
+    "tags": ["skill_hidden_weapon"],
+    "trigger": "mp_full",
+    "target": { "selector": "closest_to_gate_enemy", "range": 7, "with_buff_tag": "status_mark" },
+    "effects": [
+      { "op": "damage", "type": "external", "base": 200, "ratio": 3.2 }
+    ]
+  },
+  {
+    "id": "skill_tangmen_zhuiying",
+    "name": "追影",
+    "description": "普攻给目标留下标记。",
+    "trigger": "attack_hit",
+    "target": { "selector": "event_target", "without_buff_tag": "status_mark" },
+    "effects": [
+      { "op": "apply_buff", "buff": "buff_biaoji" }
+    ],
+    "cooldown": 5
+  },
+  {
+    "id": "skill_tangmen_lihua",
+    "name": "暴雨梨花针",
+    "description": "漫天飞针，罩住一片敌人并让他们中毒。",
+    "tags": ["skill_hidden_weapon", "skill_poison"],
+    "trigger": "mp_full",
+    "target": { "selector": "densest_enemies", "range": 6, "radius": 2, "min_count": 3 },
+    "effects": [
+      { "op": "damage", "type": "external", "base": 60, "ratio": 1.2 },
+      { "op": "apply_buff", "buff": "buff_zhongdu", "stacks": 2 }
+    ],
+    "cast_time": 0.3
+  },
+  {
+    "id": "skill_tangmen_dubao",
+    "name": "引毒",
+    "description": "连携：队友放毒或放暗器时，引爆同一个中毒目标身上的毒。",
+    "trigger": "ally_cast",
+    "trigger_params": { "skill_tags": ["skill_poison", "skill_hidden_weapon"], "radius": 6 },
+    "target": { "selector": "event_target", "range": 8, "with_buff_tag": "status_poison" },
+    "effects": [
+      { "op": "damage", "type": "internal", "base": 150, "ratio": 2.5 }
+    ],
+    "cooldown": 4
+  },
+  {
+    "id": "skill_sect_tangmen_cuidu",
+    "name": "淬毒",
+    "description": "唐门 4 人联动：普攻附带 1 层中毒。",
+    "trigger": "attack_hit",
+    "target": { "selector": "event_target" },
+    "effects": [
+      { "op": "apply_buff", "buff": "buff_zhongdu" }
+    ],
+    "cooldown": 0.5,
+    "quiet": true
   }
 ]

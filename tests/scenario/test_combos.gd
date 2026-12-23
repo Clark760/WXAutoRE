@@ -141,6 +141,8 @@ func test_mod_hero_combos_with_base_hero() -> void:
 	var modded: GameData = ModLoader.load_game_data(PackedStringArray(["res://mods"]),
 			PackedStringArray(["res://tests/fixtures/mod_roots/new_skills"]))
 	check_eq(modded.problem_lines().size(), 0, "Mod 数据没有问题：%s" % "；".join(modded.problem_lines()))
+	if modded.unit("hero_new_fire") == null:
+		return
 	var sim := new_sim()
 	var fire: int = sim.add_unit(modded.unit("hero_new_fire"), ALLY, at(sim, 7, 8))
 	var shouzuo: int = sim.add_unit(modded.unit("hero_wudang_shouzuo"), ALLY, at(sim, 8, 9))

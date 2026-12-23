@@ -47,5 +47,17 @@
     "effects": [
       { "op": "apply_buff", "buff": "buff_kuangbao" }
     ]
+  },
+  {
+    "id": "skill_cult_xueji",
+    "name": "血祭",
+    "description": "受伤以后以血换力：伤害提高，但自己不停掉血。",
+    "trigger": "hp_below",
+    "trigger_params": { "ratio": 0.6 },
+    "target": { "selector": "self" },
+    "effects": [
+      { "op": "apply_buff", "buff": "buff_xueji" }
+    ],
+    "quiet": true
   }
 ]

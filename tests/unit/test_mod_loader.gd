@@ -35,7 +35,7 @@ func test_base_data_is_clean() -> void:
 	var data: GameData = ModLoader.default_data()
 	check(not data.fatal, "本体数据没有错误")
 	check_eq(data.problems.size(), 0, "本体数据的问题数")
-	check_eq(data.table("units").size(), 17, "单位数")
+	check_eq(data.table("units").size(), 30, "单位数")
 	check_eq(data.table("scenarios").size(), 5, "调试场景数")
 	check_eq(data.unit("disciple_shaolin_wuseng").source_file, "mods/base/data/units/弟子.json", "记录来源")
 

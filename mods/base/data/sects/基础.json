@@ -1,0 +1,35 @@
+[
+  {
+    "id": "sect_shaolin",
+    "name": "少林",
+    "glyph": "少",
+    "color": "#c8a040",
+    "description": "前排厚实，擅长把敌人打退、定住、引到自己身上。",
+    "bonuses": [
+      { "heroes": 2, "description": "门下全员外功防御 +20%", "buff": "buff_sect_shaolin_tiebu" },
+      { "heroes": 4, "description": "门下全员受到的伤害 -15%", "buff": "buff_sect_shaolin_jingang" }
+    ]
+  },
+  {
+    "id": "sect_wudang",
+    "name": "武当",
+    "glyph": "武",
+    "color": "#3a8f84",
+    "description": "内功剑法，治疗和增益都在这一门。",
+    "bonuses": [
+      { "heroes": 2, "description": "门下全员内功攻击 +15%", "buff": "buff_sect_wudang_neigong" },
+      { "heroes": 4, "description": "门下全员获得的内力 +30%，满蓝功法放得更勤", "buff": "buff_sect_wudang_tuna" }
+    ]
+  },
+  {
+    "id": "sect_tangmen",
+    "name": "唐门",
+    "glyph": "唐",
+    "color": "#7a55a8",
+    "description": "远程暗器、毒和点穴，专打被控制的敌人。",
+    "bonuses": [
+      { "heroes": 2, "description": "门下全员射程 +1", "buff": "buff_sect_tangmen_yanli" },
+      { "heroes": 4, "description": "门下全员普攻附带 1 层中毒", "skill": "skill_sect_tangmen_cuidu" }
+    ]
+  }
+]

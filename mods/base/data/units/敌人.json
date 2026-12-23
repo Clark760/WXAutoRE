@@ -6,8 +6,8 @@
     "glyph": "贼",
     "color": "#6b5844",
     "stats": {
-      "hp": 320,
-      "atk": 34,
+      "hp": 460,
+      "atk": 42,
       "def": 20,
       "idr": 15,
       "attack_interval": 1.2,
@@ -23,8 +23,8 @@
     "glyph": "弓",
     "color": "#8a6d3b",
     "stats": {
-      "hp": 240,
-      "atk": 30,
+      "hp": 330,
+      "atk": 36,
       "def": 12,
       "idr": 12,
       "attack_interval": 1.5,
@@ -58,9 +58,11 @@
     "kind": "enemy",
     "glyph": "教",
     "color": "#7d2a2a",
+    "description": "受伤以后以血换力，伤害提高，自己也不停掉血。",
+    "skills": ["skill_cult_xueji"],
     "stats": {
-      "hp": 380,
-      "atk": 40,
+      "hp": 680,
+      "atk": 54,
       "def": 28,
       "idr": 20,
       "attack_interval": 1.1,
@@ -77,13 +79,13 @@
     "color": "#c0392b",
     "suicider": true,
     "stats": {
-      "hp": 520,
+      "hp": 620,
       "atk": 42,
       "def": 30,
       "idr": 25,
       "attack_interval": 1,
       "range": 1,
-      "move_interval": 0.32,
+      "move_interval": 0.38,
       "crit": 0.05,
       "alert_radius": 0
     }

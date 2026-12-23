@@ -1,7 +1,7 @@
 class_name LineupDef
 extends GameDef
 
-## 我方阵容（mods/*/data/lineups）：压测场景用；M3 起关卡的参考解也用它。
+## 我方阵容（mods/*/data/lineups）：关卡的参考解、压测场景用。
 
 var name: String = ""
 ## Array of UnitGroupDef

@@ -17,7 +17,12 @@ func _initialize() -> void:
 		for file in files:
 			if not file.ends_with(".gd") or (not only.is_empty() and not only.has(file.get_basename())):
 				continue
-			var script: Script = load(dir + "/" + file)
+			var script: GDScript = load(dir + "/" + file)
+			if script == null or not script.can_instantiate():
+				print("✗ %s · 脚本有语法错误，见上面的报错" % file.get_basename())
+				total += 1
+				failed += 1
+				continue
 			var suite: TestCase = script.new()
 			for m in suite.get_method_list():
 				var method: String = m["name"]

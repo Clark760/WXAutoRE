@@ -51,16 +51,6 @@ static func parse(rows: PackedStringArray) -> Result:
 	return result
 
 
-## 关卡层面的容量检查：出生区放得下全部敌人，部署区放得下上阵上限。
-static func check_capacity(map: BattleMap, enemy_count: int, deploy_cap: int) -> PackedStringArray:
-	var errors := PackedStringArray()
-	if map.spawn_cells.size() < enemy_count:
-		errors.append("出生区只有 %d 格，放不下 %d 个敌人" % [map.spawn_cells.size(), enemy_count])
-	if map.deploy_cells.size() < deploy_cap:
-		errors.append("部署区只有 %d 格，放不下上阵上限 %d 人" % [map.deploy_cells.size(), deploy_cap])
-	return errors
-
-
 static func _check_shape(rows: PackedStringArray, errors: PackedStringArray) -> void:
 	var width: int = rows[0].length()
 	if width == 0:
@@ -132,7 +122,29 @@ static func _build(rows: PackedStringArray) -> BattleMap:
 
 	map.spawn_areas = _group_areas(map, map.spawn_cells)
 	map.deploy_areas = _group_areas(map, map.deploy_cells)
+	map.gate_areas = _group_areas(map, map.gate_cells)
+	_mark_lanes(map)
 	return map
+
+
+## 从各片城门同时往外走，先被哪一片走到就算哪一路。
+static func _mark_lanes(map: BattleMap) -> void:
+	map.lane_of.resize(map.cell_count)
+	map.lane_of.fill(-1)
+	var queue := PackedInt32Array()
+	for a in map.gate_areas.size():
+		for cell in map.gate_areas[a]:
+			map.lane_of[cell] = a
+			queue.append(cell)
+	var head: int = 0
+	while head < queue.size():
+		var cell: int = queue[head]
+		head += 1
+		for k in 6:
+			var n: int = map.neighbors[cell * 6 + k]
+			if n >= 0 and map.lane_of[n] < 0:
+				map.lane_of[n] = map.lane_of[cell]
+				queue.append(n)
 
 
 ## 从城门反向搜索，所有出生区格子都必须能走到某个城门。

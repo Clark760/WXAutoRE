@@ -1,0 +1,8 @@
+[
+  {
+    "id": "chapter_01",
+    "name": "第一章 血刀叩关",
+    "description": "六关，从二十个山贼到两百人的魔教大军。",
+    "stages": ["stage_01", "stage_02", "stage_03", "stage_04", "stage_05", "stage_06"]
+  }
+]

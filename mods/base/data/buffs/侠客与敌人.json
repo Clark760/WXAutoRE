@@ -1,0 +1,64 @@
+[
+  {
+    "id": "buff_chizhi",
+    "name": "迟滞",
+    "description": "移动变慢。",
+    "kind": "debuff",
+    "duration": 4,
+    "modifiers": [{ "stat": "move_speed", "mult": -0.4 }],
+    "glyph": "缓",
+    "color": "#7fb6d6"
+  },
+  {
+    "id": "buff_yijin",
+    "name": "易筋护体",
+    "description": "受到的伤害降低两成。",
+    "kind": "buff",
+    "duration": 4,
+    "modifiers": [{ "stat": "damage_taken", "mult": -0.2 }],
+    "glyph": "护",
+    "color": "#ffd76a"
+  },
+  {
+    "id": "buff_jianzhen",
+    "name": "剑阵",
+    "description": "攻速提高。",
+    "kind": "buff",
+    "duration": 5,
+    "modifiers": [{ "stat": "attack_speed", "mult": 0.25 }],
+    "glyph": "阵",
+    "color": "#8fe0d0"
+  },
+  {
+    "id": "buff_zuiyi",
+    "name": "醉意",
+    "description": "越打越起劲：造成的伤害提高，最多叠 3 层。",
+    "kind": "buff",
+    "duration": 8,
+    "max_stacks": 3,
+    "modifiers": [{ "stat": "damage_dealt", "mult": 0.12 }],
+    "glyph": "醉",
+    "color": "#f0a060"
+  },
+  {
+    "id": "buff_shiqi",
+    "name": "士气",
+    "description": "外功攻击提高两成。",
+    "kind": "buff",
+    "duration": 6,
+    "modifiers": [{ "stat": "atk", "mult": 0.2 }],
+    "glyph": "士",
+    "color": "#ff9a60"
+  },
+  {
+    "id": "buff_xueji",
+    "name": "血祭",
+    "description": "造成的伤害提高，但自己不停掉血。",
+    "kind": "buff",
+    "duration": -1,
+    "modifiers": [{ "stat": "damage_dealt", "mult": 0.35 }],
+    "tick": { "interval": 1, "effect": "damage", "type": "internal", "base": 6 },
+    "glyph": "祭",
+    "color": "#ff6a50"
+  }
+]

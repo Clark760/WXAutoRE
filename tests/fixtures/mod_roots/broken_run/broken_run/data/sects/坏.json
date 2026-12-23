@@ -1,0 +1,13 @@
+[
+  {
+    "id": "sect_bad",
+    "name": "坏门派",
+    "glyph": "坏",
+    "color": "#777777",
+    "bonuses": [
+      { "heroes": 2, "description": "什么都没写" },
+      { "heroes": 2, "description": "给自己人挂减益", "buff": "buff_zhongdu" },
+      { "heroes": 4, "description": "教连携", "skill": "skill_free_chengshi" }
+    ]
+  }
+]

@@ -88,10 +88,11 @@ func setup(p_map: BattleMap, capacity: int, seed_value: int, formulas: FormulasD
 	_source_cost.resize(capacity)
 
 
-func add_unit(d: UnitDef, team: int, cell: int) -> int:
+## extra_skills：这一场额外学到的功法（门派联动）
+func add_unit(d: UnitDef, team: int, cell: int, extra_skills: Array = []) -> int:
 	var i: int = st.add_unit(d, team, cell)
 	if i >= 0:
-		skills.add_unit(st, i, d)
+		skills.add_unit(st, i, d.skill_defs + extra_skills)
 	return i
 
 

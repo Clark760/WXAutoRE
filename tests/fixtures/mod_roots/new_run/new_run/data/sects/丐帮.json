@@ -1,0 +1,11 @@
+[
+  {
+    "id": "sect_new_gaibang",
+    "name": "丐帮",
+    "glyph": "丐",
+    "color": "#7a6a3a",
+    "bonuses": [
+      { "heroes": 1, "description": "门下全员外功防御 +20%", "buff": "buff_sect_shaolin_tiebu" }
+    ]
+  }
+]

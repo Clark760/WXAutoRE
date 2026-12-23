@@ -1,0 +1,3 @@
+[
+  { "id": "map_small", "name": "太小", "lanes": ["左", "右"], "rows": ["EEE", "...", "AAA", ".G."] }
+]

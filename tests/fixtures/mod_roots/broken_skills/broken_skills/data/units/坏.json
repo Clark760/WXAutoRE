@@ -22,6 +22,7 @@
     "id": "u_no_mp",
     "name": "u_no_mp",
     "kind": "hero",
+    "star": 3,
     "glyph": "测",
     "color": "#ffffff",
     "skills": [
@@ -41,6 +42,7 @@
     "id": "u_no_skill",
     "name": "u_no_skill",
     "kind": "hero",
+    "star": 3,
     "glyph": "测",
     "color": "#ffffff",
     "skills": [

@@ -1,0 +1,4 @@
+[
+  { "id": "hero_new_bangzhu", "name": "帮主", "kind": "hero", "star": 5, "sect": "sect_new_gaibang", "glyph": "帮", "color": "#7a6a3a", "stats": { "hp": 1500, "atk": 80, "def": 60, "idr": 60, "attack_interval": 1.0, "range": 1, "move_interval": 0.45 } },
+  { "id": "disciple_new_gaibang", "name": "丐帮弟子", "kind": "disciple", "squad_cost": 3, "sect": "sect_new_gaibang", "glyph": "丐", "color": "#7a6a3a", "stats": { "hp": 1500, "atk": 80, "def": 60, "idr": 60, "attack_interval": 1.0, "range": 1, "move_interval": 0.45 } }
+]

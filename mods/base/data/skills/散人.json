@@ -28,5 +28,59 @@
       { "op": "damage", "type": "external", "base": 60, "ratio": 1.5 }
     ],
     "cooldown": 4
+  },
+  {
+    "id": "skill_free_fanjiang",
+    "name": "翻江掌",
+    "description": "带着酒劲一掌拍开身前的敌人。",
+    "tags": ["skill_palm", "skill_knockback"],
+    "trigger": "mp_full",
+    "target": { "selector": "enemies_around_target", "radius": 1 },
+    "effects": [
+      { "op": "damage", "type": "external", "base": 60, "ratio": 1.2 },
+      { "op": "knockback", "distance": 1 }
+    ]
+  },
+  {
+    "id": "skill_free_zuili",
+    "name": "醉里乾坤",
+    "description": "普攻时越打越起劲，伤害逐层提高。",
+    "trigger": "attack_hit",
+    "target": { "selector": "self" },
+    "effects": [
+      { "op": "apply_buff", "buff": "buff_zuiyi" }
+    ],
+    "cooldown": 2,
+    "quiet": true
+  },
+  {
+    "id": "skill_free_fenghou",
+    "name": "一剑封喉",
+    "description": "突进到远处的敌人身边刺出一剑，并封住经脉。",
+    "tags": ["skill_sword_qi"],
+    "trigger": "mp_full",
+    "target": { "selector": "farthest_enemy", "range": 4 },
+    "conditions": [
+      { "type": "self_hp_above", "ratio": 0.35 }
+    ],
+    "effects": [
+      { "op": "dash_to_target" },
+      { "op": "damage", "type": "external", "base": 120, "ratio": 2.6 },
+      { "op": "apply_buff", "buff": "buff_fengmai" }
+    ]
+  },
+  {
+    "id": "skill_free_tingfeng",
+    "name": "听风辨器",
+    "description": "连携：队友放出暗器或剑气时，循声赶到目标身边补上一剑。",
+    "tags": ["skill_blade"],
+    "trigger": "ally_cast",
+    "trigger_params": { "skill_tags": ["skill_hidden_weapon", "skill_sword_qi"], "radius": 5 },
+    "target": { "selector": "event_target", "range": 6 },
+    "effects": [
+      { "op": "dash_to_target" },
+      { "op": "damage", "type": "external", "base": 90, "ratio": 1.8 }
+    ],
+    "cooldown": 4
   }
 ]

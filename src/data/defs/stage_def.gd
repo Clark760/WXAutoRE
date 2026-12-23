@@ -7,11 +7,22 @@ var name: String = ""
 var map: String = ""
 ## Array of UnitGroupDef
 var enemies: Array = []
+var description: String = ""
+## 打赢以后侠客三选一的星级范围，最低星级 0 = 没有
+var reward_min_star: int = 0
+var reward_max_star: int = 5
+var reference_solution: String = ""
+
 var map_def: MapDef = null
+## 参考解（设计文档 4.5、10.1 的 B5），可以没有
+var reference_def: LineupDef = null
 
 
 func finish(data: GameData, ctx: LoadContext) -> void:
 	map_def = data.map_def(map)
+	reference_def = data.lineup(reference_solution)
+	if reward_min_star > reward_max_star:
+		ctx.error("reward.min_star", "不能大于 max_star（%d > %d）" % [reward_min_star, reward_max_star])
 	for k in enemies.size():
 		var g: UnitGroupDef = enemies[k]
 		g.unit_def = data.unit(g.unit)
@@ -22,6 +33,9 @@ func finish(data: GameData, ctx: LoadContext) -> void:
 		return
 	var m: BattleMap = map_def.battle_map
 	UnitGroupDef.check_areas(enemies, m.spawn_areas, m.spawn_cells.size(), "enemies", "出生区", ctx)
+	if reference_def != null:
+		UnitGroupDef.check_areas(reference_def.units, m.deploy_areas, m.deploy_cells.size(), "reference_solution", "部署区",
+				ctx, "阵容「%s」放不下：" % reference_solution, false)
 
 
 func enemy_count() -> int:

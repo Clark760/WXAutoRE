@@ -5,6 +5,13 @@ extends PanelContainer
 ## 数字来自 BattleSkills.summary()，每 0.25 秒刷新一次。
 
 const REFRESH_SECONDS: float = 0.25
+## 功法超过这么多行就用小字，不然一屏放不下
+const DENSE_ROWS: int = 34
+
+## 离屏幕上边多远
+var margin_top: float = 14.0
+## 面板右边不能超过这里（结算面板占着右边时用），INF 表示贴着屏幕右边
+var right_limit: float = INF
 
 var _sim: BattleSim
 var _table: GridContainer
@@ -35,6 +42,7 @@ func bind(sim: BattleSim) -> void:
 func _process(delta: float) -> void:
 	if not visible or _sim == null:
 		return
+	_place()
 	_wait -= delta
 	if _wait > 0.0:
 		return
@@ -56,18 +64,23 @@ func _process(delta: float) -> void:
 		cells = [["这一局没有会放功法的单位", 0], ["", 0], ["", 0], ["", 0]]
 	_fill(cells)
 	reset_size()
-	position = Vector2(get_viewport_rect().size.x - size.x - 14.0, 14.0)
+	_place()
+
+
+func _place() -> void:
+	position = Vector2(minf(get_viewport_rect().size.x, right_limit) - size.x - 14.0, margin_top)
 
 
 ## cells：[文字, 样式]，样式 0 表头、1 正文、2 次要
 func _fill(cells: Array) -> void:
+	var dense: bool = cells.size() / _table.columns > DENSE_ROWS
+	_table.add_theme_constant_override("v_separation", -2 if dense else 2)
 	while _table.get_child_count() < cells.size():
-		var label := Label.new()
-		label.add_theme_font_size_override("font_size", 14)
-		_table.add_child(label)
+		_table.add_child(Label.new())
 	for k in _table.get_child_count():
 		var label: Label = _table.get_child(k)
 		label.visible = k < cells.size()
 		if label.visible:
 			label.text = cells[k][0]
+			label.add_theme_font_size_override("font_size", 12 if dense else 14)
 			label.add_theme_color_override("font_color", [Color("cbbf9f"), Color("f3ead8"), Color("a89f8d")][cells[k][1]])

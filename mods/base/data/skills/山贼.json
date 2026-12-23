@@ -1,0 +1,26 @@
+[
+  {
+    "id": "skill_bandit_kaishan",
+    "name": "开山斧",
+    "description": "一斧劈开身前的人。",
+    "tags": ["skill_knockback"],
+    "trigger": "mp_full",
+    "target": { "selector": "enemies_around_target", "radius": 1 },
+    "effects": [
+      { "op": "damage", "type": "external", "base": 60, "ratio": 1.2 },
+      { "op": "knockback", "distance": 1 }
+    ],
+    "cast_time": 0.3
+  },
+  {
+    "id": "skill_bandit_haoling",
+    "name": "寨主号令",
+    "description": "定期给身边的喽啰鼓劲。",
+    "trigger": "periodic",
+    "trigger_params": { "interval": 8 },
+    "target": { "selector": "allies_around_self", "radius": 3, "min_count": 3 },
+    "effects": [
+      { "op": "apply_buff", "buff": "buff_shiqi" }
+    ]
+  }
+]

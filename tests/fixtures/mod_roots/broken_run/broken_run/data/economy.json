@@ -1,0 +1,7 @@
+{
+  "hero_cost": [1, 2, 3],
+  "levels": [
+    { "unit_cap": 10, "xp": 3, "star_odds": [100, 0, 0, 0, 0] },
+    { "unit_cap": 20, "xp": 3, "star_odds": [0, 0, 0, 0, 0] }
+  ]
+}

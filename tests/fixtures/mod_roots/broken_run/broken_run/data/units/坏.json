@@ -1,0 +1,5 @@
+[
+  { "id": "hero_bad_nostar", "name": "没星级", "kind": "hero", "glyph": "无", "color": "#777777", "stats": { "hp": 1500, "atk": 80, "def": 60, "idr": 60, "attack_interval": 1.0, "range": 1, "move_interval": 0.45 } },
+  { "id": "disciple_bad_star", "name": "弟子有星级", "kind": "disciple", "star": 2, "glyph": "星", "color": "#777777", "stats": { "hp": 1500, "atk": 80, "def": 60, "idr": 60, "attack_interval": 1.0, "range": 1, "move_interval": 0.45 } },
+  { "id": "disciple_bad_sect", "name": "门派写错", "kind": "disciple", "sect": "sect_nope", "glyph": "错", "color": "#777777", "stats": { "hp": 1500, "atk": 80, "def": 60, "idr": 60, "attack_interval": 1.0, "range": 1, "move_interval": 0.45 } }
+]

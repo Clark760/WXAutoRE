@@ -12,27 +12,19 @@ extends Node2D
 ##   --diagnose             开局就打开施法诊断
 ##   --switch=B1@8          运行到第 8 秒（真实时间）切换到 B1，用来检查切换场景后的画面
 
-const TICK: float = BattleSim.TICK
-const MAX_SUBSTEPS: int = 3
-const SPEEDS: Array[float] = [1.0, 2.0, 4.0]
 const BENCH_SECONDS: float = 90.0
 
 var data: GameData
 var sim: BattleSim
 var scenario: ScenarioDef
 var scenario_key: String = "B2"
-var speed_index: int = 0
-var paused: bool = false
-var acc: float = 0.0
+var clock: BattleClock = BattleClock.new()
 
 var view: BattleView
-var camera: Camera2D
+var camera: MapCamera
 var hud: Label
 var help: Label
 var diagnosis: SkillDiagnosis
-
-var _tick_ms: PackedFloat64Array = PackedFloat64Array()
-var _dragging: bool = false
 
 # 窗口压测
 var _bench: bool = false
@@ -76,7 +68,7 @@ func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color("2b2622"))
 	view = BattleView.new()
 	add_child(view)
-	camera = Camera2D.new()
+	camera = MapCamera.new()
 	add_child(camera)
 	camera.make_current()
 
@@ -145,19 +137,11 @@ func _load(key: String) -> void:
 	sim.start()
 	if _bench_metrics != null:
 		_bench_metrics.setup(sim)
-	acc = 0.0
-	_tick_ms.clear()
+		clock.after_tick = func() -> void: _bench_metrics.sample(sim)
+	clock.reset()
 	view.bind(sim)
 	diagnosis.bind(sim)
-	_fit_camera()
-
-
-func _fit_camera() -> void:
-	var size: Vector2 = view.map_size()
-	var vp: Vector2 = get_viewport_rect().size
-	var z: float = minf(vp.x / size.x, (vp.y - 40.0) / size.y) * 0.95
-	camera.zoom = Vector2(z, z)
-	camera.position = size * 0.5 - Vector2(BattleView.HEX_SIZE, BattleView.HEX_SIZE)
+	camera.fit(view.map_size(), BattleView.HEX_SIZE, get_viewport_rect().grow(-10.0))
 
 
 func _layout_help() -> void:
@@ -165,23 +149,8 @@ func _layout_help() -> void:
 
 
 func _process(delta: float) -> void:
-	if not paused and sim.is_running():
-		acc += delta * SPEEDS[speed_index]
-		var steps: int = 0
-		while acc >= TICK and steps < MAX_SUBSTEPS:
-			var t0: int = Time.get_ticks_usec()
-			sim.tick()
-			_tick_ms.append((Time.get_ticks_usec() - t0) / 1000.0)
-			if _tick_ms.size() > 100:
-				_tick_ms.remove_at(0)
-			if _bench_metrics != null:
-				_bench_metrics.sample(sim)
-			acc -= TICK
-			steps += 1
-		if steps == MAX_SUBSTEPS:
-			acc = minf(acc, TICK)
-	view.update_frame(sim.time + acc)
-	_move_camera(delta)
+	clock.advance(sim, delta)
+	view.update_frame(clock.render_time(sim))
 	_update_hud()
 
 	if _bench:
@@ -207,10 +176,10 @@ func _update_hud() -> void:
 	var st: BattleState = sim.st
 	var avg: float = 0.0
 	var mx: float = 0.0
-	for t in _tick_ms:
+	for t in clock.tick_ms:
 		avg += t
 		mx = maxf(mx, t)
-	avg /= maxf(1.0, _tick_ms.size())
+	avg /= maxf(1.0, clock.tick_ms.size())
 	var result: String = ""
 	match sim.outcome:
 		BattleSim.Outcome.WIN:
@@ -221,24 +190,11 @@ func _update_hud() -> void:
 			result = " · 死锁"
 	hud.text = "%s %s%s\n战斗 %.1f 秒 · ×%d%s · 我方 %d · 敌方 %d · 城门被踏 %d\n功法 施放 %d 次 · 连携 %d 次 · 无效 %d 次\n逻辑帧 最近 100 帧：均值 %.2fms · 最大 %.2fms · FPS %d%s" % [
 		scenario.name, scenario.description, result,
-		sim.time, int(SPEEDS[speed_index]), " · 暂停" if paused else "",
+		sim.time, int(clock.speed()), " · 暂停" if clock.paused else "",
 		st.alive_count[BattleState.TEAM_ALLY], st.alive_count[BattleState.TEAM_ENEMY], sim.breach_count,
 		sim.skills.total(BattleSkills.Stat.DONE), sim.skills.total(BattleSkills.Stat.COMBO),
 		sim.skills.total(BattleSkills.Stat.INVALID),
 		avg, mx, Engine.get_frames_per_second(), " · 调试叠加" if view.overlay else ""]
-
-
-func _move_camera(delta: float) -> void:
-	var dir := Vector2.ZERO
-	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
-		dir.x -= 1.0
-	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
-		dir.x += 1.0
-	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
-		dir.y -= 1.0
-	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
-		dir.y += 1.0
-	camera.position += dir * 600.0 * delta / camera.zoom.x
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -250,26 +206,19 @@ func _unhandled_input(event: InputEvent) -> void:
 				if index < list.size():
 					_load(list[index].id)
 			KEY_SPACE:
-				paused = not paused
+				clock.paused = not clock.paused
 			KEY_Q:
-				speed_index = maxi(0, speed_index - 1)
+				clock.faster(-1)
 			KEY_E:
-				speed_index = mini(SPEEDS.size() - 1, speed_index + 1)
+				clock.faster(1)
 			KEY_F3:
 				view.overlay = not view.overlay
 			KEY_F4:
 				diagnosis.visible = not diagnosis.visible
 			KEY_R:
 				_load(scenario.id)
-	elif event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
-			camera.zoom *= 1.1
-		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
-			camera.zoom /= 1.1
-		elif event.button_index == MOUSE_BUTTON_MIDDLE:
-			_dragging = event.pressed
-	elif event is InputEventMouseMotion and _dragging:
-		camera.position -= event.relative / camera.zoom.x
+	else:
+		camera.handle(event)
 
 
 func _finish_bench() -> void:
