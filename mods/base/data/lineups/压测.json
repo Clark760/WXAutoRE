@@ -10,15 +10,15 @@
   },
   {
     "id": "lineup_bench_50",
-    "name": "压测 50 人（7 侠客 + 43 弟子）",
+    "name": "压测 50 人（7 侠客带 5 本秘籍 + 43 弟子）",
     "units": [
-      { "unit": "hero_shaolin_luohan", "count": 1 },
+      { "unit": "hero_shaolin_luohan", "count": 1, "manual": "manual_jieli" },
       { "unit": "hero_shaolin_jingang", "count": 1 },
-      { "unit": "hero_wudang_shouzuo", "count": 1 },
+      { "unit": "hero_wudang_shouzuo", "count": 1, "manual": "manual_huifeng" },
       { "unit": "hero_wudang_qingfeng", "count": 1 },
-      { "unit": "hero_tangmen_anqi", "count": 1 },
-      { "unit": "hero_tangmen_dushi", "count": 1 },
-      { "unit": "hero_free_daoke", "count": 1 },
+      { "unit": "hero_tangmen_anqi", "count": 1, "manual": "manual_chansi" },
+      { "unit": "hero_tangmen_dushi", "count": 1, "manual": "manual_dianxue" },
+      { "unit": "hero_free_daoke", "count": 1, "manual": "manual_jianyi" },
       { "unit": "disciple_shaolin_wuseng", "count": 15 },
       { "unit": "disciple_wudang_jiantong", "count": 12 },
       { "unit": "disciple_tangmen_dizi", "count": 16 }

@@ -13,13 +13,16 @@ static func earned(e: EconomyDef, index: int) -> int:
 	return out
 
 
-## 这套阵容最少要花多少。之前各关送的侠客不要钱：每次奖励抵掉一个星级符合的、最贵的侠客
+## 这套阵容最少要花多少。之前各关送的不要钱：每次侠客奖励抵掉一个星级符合的、最贵的侠客，每次秘籍奖励抵掉最贵的一本
 static func cost(chapter: ChapterDef, index: int, lineup: LineupDef, e: EconomyDef) -> int:
 	var heroes: Array = []
 	var squads: Dictionary = {}
+	var manuals: Array = []
 	for g: UnitGroupDef in lineup.units:
 		if g.unit_def.kind == "hero":
 			heroes.append(g.unit_def)
+			if g.unit_def.manual_def != null:
+				manuals.append(g.unit_def.manual_def.cost)
 		else:
 			squads[g.unit_def] = int(squads.get(g.unit_def, 0)) + g.count
 	# 要求高的奖励先抵，免得低星奖励占掉高星侠客
@@ -35,6 +38,10 @@ static func cost(chapter: ChapterDef, index: int, lineup: LineupDef, e: EconomyD
 				best = d
 		heroes.erase(best)
 	var out: int = 0
+	manuals.sort()
+	var free: int = chapter.stage_defs.slice(0, index).filter(func(s: StageDef) -> bool: return s.manual_reward).size()
+	for c in manuals.slice(0, maxi(0, manuals.size() - free)):
+		out += c
 	for d: UnitDef in heroes:
 		out += e.cost_of(d)
 	for d: UnitDef in squads:

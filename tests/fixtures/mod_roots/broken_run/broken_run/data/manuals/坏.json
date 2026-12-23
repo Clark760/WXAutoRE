@@ -1,0 +1,8 @@
+[
+  { "id": "manual_empty", "name": "无字天书", "glyph": "无", "description": "什么都没写" },
+  { "id": "manual_mp_full", "name": "抢内力", "glyph": "抢", "description": "教满蓝大招", "skill": "skill_shaolin_fumozhang" },
+  { "id": "manual_debuff", "name": "自残", "glyph": "残", "description": "给自己挂减益", "buff": "buff_zhongdu" },
+  { "id": "manual_bad_effect", "name": "写错了", "glyph": "错", "description": "效果写错", "ultimate": {
+      "tags": ["status_root"], "effects": [{ "op": "knockbak" }, { "op": "apply_buff", "buff": "buff_nope" }] } },
+  { "id": "manual_two_glyphs", "name": "两个字", "glyph": "两个", "description": "代表字只能有一个", "skill": "skill_manual_chansi" }
+]

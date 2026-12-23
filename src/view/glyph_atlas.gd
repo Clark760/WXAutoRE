@@ -19,14 +19,15 @@ func _init() -> void:
 
 
 func texture_for(d: UnitDef) -> Texture2D:
-	return textures.get(d, placeholder)
+	return textures.get(d.root(), placeholder)
 
 
 func build(all_defs: Array) -> void:
 	var defs: Array[UnitDef] = []
 	for d: UnitDef in all_defs:
-		if not textures.has(d):
-			defs.append(d)
+		# 学过秘籍的侠客是另一份定义，图案还是原来那张
+		if not textures.has(d.root()) and not defs.has(d.root()):
+			defs.append(d.root())
 	# 无界面运行时没有画面可截
 	if defs.is_empty() or DisplayServer.get_name() == "headless":
 		return

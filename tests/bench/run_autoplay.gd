@@ -30,8 +30,9 @@ func _initialize() -> void:
 					"" if h.won else "、敌 %d/%d、%s%s破门" % [h.enemies_left, h.enemies, h.lane, h.breacher.name if h.breacher != null else "没有人"]])
 			var stars := PackedStringArray()
 			for u: OwnedUnit in run.heroes():
-				stars.append("%s%d" % [u.def.glyph, u.def.star])
-			print("%s · %s · 种子 %d · 打到第 %d 关 · %d 级 · 余 %d 两 · 侠客 %s · %s" % [
+				stars.append("%s%d%s" % [u.def.glyph, u.def.star, "+" + u.manual.glyph if u.manual != null else ""])
+			print("%s · %s · 种子 %d · 打到第 %d 关 · %d 级 · 余 %d 两 · 侠客 %s · 秘籍 %d 本 · 连携 %d 次 · %s" % [
 				chapter.name, "通关" if run.phase == RunState.Phase.WON else ("失败" if ended else "卡住"), s, run.stage_index + 1,
-				run.level, run.silver, " ".join(stars), " | ".join(parts)])
+				run.level, run.silver, " ".join(stars), run.manuals.size(),
+				run.history.reduce(func(sum: int, h: Dictionary) -> int: return sum + h.combos, 0), " | ".join(parts)])
 	quit(1 if stuck else 0)

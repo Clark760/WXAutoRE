@@ -1,0 +1,21 @@
+[
+  {
+    "id": "buff_manual_dianxue",
+    "name": "点穴",
+    "description": "被点中穴道，短时间不能移动。",
+    "kind": "debuff",
+    "tags": ["status_root"],
+    "duration": 1.5,
+    "control": ["root"],
+    "glyph": "定",
+    "color": "#e0b040"
+  },
+  {
+    "id": "buff_manual_ningqi",
+    "name": "凝气",
+    "description": "获得的内力提高。",
+    "kind": "buff",
+    "duration": -1,
+    "modifiers": [{ "stat": "mp_gain", "mult": 0.4 }]
+  }
+]

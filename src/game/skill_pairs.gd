@@ -2,7 +2,7 @@ class_name SkillPairs
 extends RefCounted
 
 ## 功法搭配关系（设计文档 7.7）：谁能接谁的招（直接连携）、谁的状态给谁用（状态媒介）。
-## 布阵时的连线、详情里的"搭配"说明都用它。
+## 布阵时的连线、详情里的"搭配"说明都用它。学了秘籍的侠客要传学过以后的定义（OwnedUnit.learned）。
 
 ## 一组搭配
 class Pair:
@@ -17,10 +17,42 @@ class Pair:
 	var radius: int = -1
 
 
+## d 和 others 里每个侠客的全部搭配：连携、状态媒介，两个方向都算
+static func all_with(d: UnitDef, others: Array) -> Array:
+	var out: Array = []
+	for o: UnitDef in others:
+		out.append_array(combos(d, o) + combos(o, d) + mediums(d, o) + mediums(o, d))
+	return out
+
+
+## 假如 u 学了 m，每个侠客会是什么样：OwnedUnit → UnitDef。m 原来在谁身上，谁就没有了
+static func trial(u: OwnedUnit, m: ManualDef, heroes: Array) -> Dictionary:
+	var out: Dictionary = {}
+	for o: OwnedUnit in heroes:
+		out[o] = m.applied(o.def) if o == u else (o.def if o.manual == m else o.learned)
+	return out
+
+
+## u 学了 m 以后，和手上其他侠客多出几组搭配（和他没学任何秘籍时比）
+static func gained(u: OwnedUnit, m: ManualDef, heroes: Array) -> int:
+	var others: Array = trial(u, m, heroes).values()
+	return all_with(m.applied(u.def), others).size() - all_with(u.def, others).size()
+
+
+## 能学 m 的侠客，多出来的搭配多的在前：[多几组, OwnedUnit]
+static func learners(m: ManualDef, heroes: Array) -> Array:
+	var out: Array = []
+	for u: OwnedUnit in heroes:
+		if m.learn_problem(u.def) == "":
+			out.append([gained(u, m, heroes), u])
+	out.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] if a[0] != b[0] else a[1].def.star > b[1].def.star)
+	return out
+
+
 ## a 起手、b 接招的直接连携
 static func combos(a: UnitDef, b: UnitDef) -> Array:
 	var out: Array = []
-	if a == b or not a.is_combo_hero or not b.is_combo_hero:
+	if a.root() == b.root() or not a.is_combo_hero or not b.is_combo_hero:
 		return out
 	for s: SkillDef in a.skill_defs:
 		# 连携放出来的功法不会再引出连携
@@ -35,7 +67,7 @@ static func combos(a: UnitDef, b: UnitDef) -> Array:
 ## a 上状态、b 专打（或者对它增伤）的状态媒介
 static func mediums(a: UnitDef, b: UnitDef) -> Array:
 	var out: Array = []
-	if a == b:
+	if a.root() == b.root():
 		return out
 	for s: SkillDef in a.skill_defs:
 		var given: int = _debuff_tags(s)

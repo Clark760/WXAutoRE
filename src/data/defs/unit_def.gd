@@ -36,6 +36,10 @@ var is_combo_hero: bool = false
 ## 功法 id；加载完成后对应的定义在 skill_defs
 var skills: Array = []
 var skill_defs: Array = []
+## 学过秘籍的侠客才有（ManualDef.applied）：原来的定义、学了哪本、开战时挂在自己身上的 Buff
+var origin: UnitDef = null
+var manual_def: ManualDef = null
+var start_buffs: Array = []
 ## 免疫的控制
 var immune: Array = []
 var immune_mask: int = 0
@@ -92,7 +96,12 @@ func is_enemy_side() -> bool:
 	return ENEMY_KINDS.has(kind)
 
 
-## 复制一份（测试里改数值用，不影响原数据）。
+## 学过秘籍的侠客返回原来的定义，其他单位就是自己：判断是不是同一个人、找棋子图案时用
+func root() -> UnitDef:
+	return origin if origin != null else self
+
+
+## 复制一份，改它不影响原数据（学秘籍、测试里改数值用）。
 func copy() -> UnitDef:
 	var d: UnitDef = get_script().new()
 	for p in COPY_PROPS:
@@ -100,4 +109,5 @@ func copy() -> UnitDef:
 	d.skills = skills.duplicate()
 	d.skill_defs = skill_defs.duplicate()
 	d.immune = immune.duplicate()
+	d.start_buffs = start_buffs.duplicate()
 	return d

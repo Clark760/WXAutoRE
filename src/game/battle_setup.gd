@@ -1,7 +1,7 @@
 class_name BattleSetup
 extends RefCounted
 
-## 搭一场战斗：地图 + 双方每个单位站哪格 + 种子，顺带给我方加上门派联动。
+## 搭一场战斗：地图 + 双方每个单位站哪格 + 种子，顺带给我方加上门派联动和秘籍的常驻加成。
 ## 正式的局、参考解、压测和演示都从这里搭，所以规则完全一样；同样的输入，战斗过程完全一样。
 
 
@@ -23,6 +23,8 @@ static func build(data: GameData, map: BattleMap, allies: Array, enemies: Array,
 		for b: SectBonusDef in bonuses:
 			if b.buff_def != null:
 				sim.buffs.apply(i, b.buff_def, i, 1, 0.0)
+		for b: BuffDef in d.start_buffs:
+			sim.buffs.apply(i, b, i, 1, 0.0)
 	for p in enemies:
 		sim.add_unit(p[0], BattleState.TEAM_ENEMY, p[1])
 	return sim

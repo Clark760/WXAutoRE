@@ -5,6 +5,10 @@ extends GameDef
 ## 加载时就把"写了也放不出来"或"会乱放"的组合拦下来（7.9），运行时不再检查数据对不对。
 
 const COMBO_MIN_COOLDOWN: float = 2.0
+## extended 照抄的字段：标签和效果另外合并
+const COPY_PROPS: PackedStringArray = [
+	"id", "description", "trigger", "target", "conditions", "cooldown", "cast_time", "mp_cost", "quiet",
+]
 
 var name: String = ""
 var description: String = ""
@@ -29,29 +33,31 @@ var needs_enemy_nearby: bool = false
 
 func finish(data: GameData, ctx: LoadContext) -> void:
 	tag_mask = TagDef.mask_of(tags, "skill", data, ctx, "tags")
-	for t in tags:
-		if data.tag(t) != null:
-			tag_names.append(data.tag(t).name)
+	tag_names = TagDef.names_of(tags, data)
 	for k in conditions.size():
 		var c: ConditionDef = conditions[k]
 		if c.buff != "":
 			c.buff_def = data.buff(c.buff)
-	var support_only: bool = true
 	for k in effects.size():
-		var e: EffectDef = effects[k]
-		var path: String = "effects[%d]" % k
-		e.finish(data, ctx, path)
+		effects[k].finish(data, ctx, "effects[%d]" % k)
+	if trigger != null:
+		_check_trigger(data, ctx)
+	if target != null:
+		_check_target(data, ctx)
+	_sum_up()
+
+
+## 由全部效果推出来的两个标记
+func _sum_up() -> void:
+	var support_only: bool = true
+	for e: EffectDef in effects:
 		if e.code == EffectDef.Type.DASH_TO_TARGET:
 			has_dash = true
 		var positive_buff: bool = e.code == EffectDef.Type.APPLY_BUFF and e.buff_def != null and not e.buff_def.is_debuff
 		if not (e.code == EffectDef.Type.SHIELD or positive_buff \
 				or (e.code == EffectDef.Type.MP_CHANGE and e.amount > 0.0)):
 			support_only = false
-	if trigger != null:
-		_check_trigger(data, ctx)
-		needs_enemy_nearby = support_only and trigger.code != TriggerDef.Type.COMBAT_START
-	if target != null:
-		_check_target(data, ctx)
+	needs_enemy_nearby = support_only and trigger != null and trigger.code != TriggerDef.Type.COMBAT_START
 
 
 func _check_trigger(data: GameData, ctx: LoadContext) -> void:
@@ -78,10 +84,38 @@ func _check_target(data: GameData, ctx: LoadContext) -> void:
 	var side: int = target.side()
 	for k in effects.size():
 		var e: EffectDef = effects[k]
-		if side != TargetDef.SIDE_ANY and e.side() != TargetDef.SIDE_ANY and e.side() != side:
+		if not accepts(e):
 			ctx.error("effects[%d]" % k, "效果 %s 只能作用在%s身上，但选择器 %s 选的是%s" % [e.type_name,
 				"敌人" if e.side() == TargetDef.SIDE_ENEMY else "友军", target.type_name,
 				"敌人" if side == TargetDef.SIDE_ENEMY else "友军"])
+
+
+## 效果 e 作用的一方，和这一招选的一方是不是同一边
+func accepts(e: EffectDef) -> bool:
+	return target.side() == TargetDef.SIDE_ANY or e.side() == TargetDef.SIDE_ANY or e.side() == target.side()
+
+
+## 这一招会不会给目标加这个 Buff
+func applies(b: BuffDef) -> bool:
+	return effects.any(func(e: EffectDef) -> bool: return e.code == EffectDef.Type.APPLY_BUFF and e.buff_def == b)
+
+
+## 被心法改过的这一招：多几个标签、多几个效果，其余照旧
+func extended(manual: ManualDef) -> SkillDef:
+	var s := SkillDef.new()
+	for p in COPY_PROPS:
+		s.set(p, get(p))
+	s.name = "%s·%s" % [name, manual.name]
+	s.tag_mask = tag_mask | manual.ultimate_mask
+	s.tags = tags.duplicate()
+	s.tag_names = tag_names.duplicate()
+	for k in manual.ultimate_tags.size():
+		if not s.tags.has(manual.ultimate_tags[k]):
+			s.tags.append(manual.ultimate_tags[k])
+			s.tag_names.append(manual.ultimate_tag_names[k])
+	s.effects = effects + manual.ultimate_effects
+	s._sum_up()
+	return s
 
 
 ## 满蓝触发、连携触发：单位数据检查时要用

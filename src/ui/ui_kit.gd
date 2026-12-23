@@ -122,6 +122,11 @@ static func star_color(n: int) -> Color:
 	return STAR_COLORS[clampi(n, 0, 5)]
 
 
+## 秘籍的底色：招式偏红，心法偏蓝
+static func manual_color(m: ManualDef) -> Color:
+	return Color("a8562d") if m.skill != "" else Color("35699a")
+
+
 static func clear(node: Node) -> void:
 	for c in node.get_children():
 		node.remove_child(c)

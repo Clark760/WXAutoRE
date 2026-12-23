@@ -1,13 +1,15 @@
 class_name UnitGroupDef
 extends GameDef
 
-## 关卡里的一组敌人、阵容里的一组我方单位：哪种单位、几个、放在哪块区域。
+## 关卡里的一组敌人、阵容里的一组我方单位：哪种单位、几个、放在哪块区域、学了哪本秘籍。
 
 var unit: String = ""
 var count: int = 1
 ## 出生区 / 部署区的编号（从左到右 0、1、2…）；-1 表示在所有区域里平均分
 var area: int = -1
-## finish 之后填好
+## 侠客学的秘籍，只有阵容里能写
+var manual: String = ""
+## finish 之后填好；写了 manual 时是学过以后的那份
 var unit_def: UnitDef = null
 
 

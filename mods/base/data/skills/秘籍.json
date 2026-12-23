@@ -1,0 +1,77 @@
+[
+  {
+    "id": "skill_manual_chansi",
+    "name": "缠丝手",
+    "description": "普攻时扣住对方关节，打伤并定身。每 5 秒最多一次，已经被定身的不再扣。",
+    "tags": ["skill_palm"],
+    "trigger": "attack_hit",
+    "target": { "selector": "event_target", "without_buff_tag": "status_root" },
+    "effects": [
+      { "op": "damage", "type": "external", "base": 30, "ratio": 0.6 },
+      { "op": "apply_buff", "buff": "buff_dingshen" }
+    ],
+    "cooldown": 5
+  },
+  {
+    "id": "skill_manual_cuidu",
+    "name": "淬毒秘录",
+    "description": "普攻时把毒带进伤口，一次 2 层。每 3 秒最多一次。",
+    "tags": ["skill_poison"],
+    "trigger": "attack_hit",
+    "target": { "selector": "event_target" },
+    "effects": [
+      { "op": "apply_buff", "buff": "buff_zhongdu", "stacks": 2 }
+    ],
+    "cooldown": 3
+  },
+  {
+    "id": "skill_manual_jieli",
+    "name": "借力打力",
+    "description": "队友一掌打出或者把人打退时，顺势补上一记重手。",
+    "trigger": "ally_cast",
+    "trigger_params": { "skill_tags": ["skill_knockback", "skill_palm"], "radius": 5 },
+    "target": { "selector": "event_target", "range": 6 },
+    "effects": [
+      { "op": "damage", "type": "external", "base": 100, "ratio": 2.0 }
+    ],
+    "cooldown": 4
+  },
+  {
+    "id": "skill_manual_huifeng",
+    "name": "回风剑诀",
+    "description": "队友的暗器或毒功出手时，跟上一道剑气。",
+    "tags": ["skill_sword_qi"],
+    "trigger": "ally_cast",
+    "trigger_params": { "skill_tags": ["skill_hidden_weapon", "skill_poison"], "radius": 6 },
+    "target": { "selector": "event_target", "range": 8 },
+    "effects": [
+      { "op": "damage", "type": "internal", "base": 100, "ratio": 2.0 }
+    ],
+    "cooldown": 4
+  },
+  {
+    "id": "skill_manual_guixi",
+    "name": "龟息功",
+    "description": "身边有两个以上敌人时，每 8 秒闭一次气：清掉身上的减益，再加一层护盾。没被围住就不放。",
+    "trigger": "periodic",
+    "trigger_params": { "interval": 8 },
+    "conditions": [{ "type": "enemies_near", "radius": 2, "count": 2 }],
+    "target": { "selector": "self" },
+    "effects": [
+      { "op": "remove_buff", "kind": "debuff" },
+      { "op": "shield", "base": 200, "ratio": 2.0, "scale": "atk", "duration": 6 }
+    ]
+  },
+  {
+    "id": "skill_manual_tongqi",
+    "name": "同气连枝",
+    "description": "队友使出剑气、掌力或音功时，带动身边的人一起运气，每人回 12 点内力。",
+    "trigger": "ally_cast",
+    "trigger_params": { "skill_tags": ["skill_sword_qi", "skill_palm", "skill_sonic"], "radius": 6 },
+    "target": { "selector": "allies_around_self", "radius": 3 },
+    "effects": [
+      { "op": "mp_change", "amount": 12 }
+    ],
+    "cooldown": 3
+  }
+]

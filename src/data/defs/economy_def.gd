@@ -11,6 +11,8 @@ var income_per_stage: int = 1
 var interest_step: int = 10
 var interest_max: int = 3
 var shop_slots: int = 3
+## 商店一次刷出几本秘籍，价钱写在秘籍自己的 cost 里
+var manual_slots: int = 1
 var refresh_cost: int = 2
 var hero_cost: PackedFloat64Array = PackedFloat64Array([1, 2, 3, 4, 5])
 var reward_choices: int = 3

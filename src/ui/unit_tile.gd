@@ -1,61 +1,21 @@
 class_name UnitTile
-extends PressTile
+extends CardTile
 
-## 一张小卡片：棋子图案 + 名字 + 一行小字。商店、奖励、名册、敌情都用它。
+## 一个单位的小卡片：棋子图案 + 名字 + 一行小字。商店、奖励、名册、敌情都用它。
 ## 鼠标停在上面发 hovered（离开时发 null），点和拖见 PressTile。
 
 signal hovered(d: UnitDef)
 
 var def: UnitDef
 
-var _enabled: bool = true
-var _selected: bool = false
-var _title: Label
-var _note: Label
-
 
 func _init(d: UnitDef, texture: Texture2D, note: String, icon_size: float = 34.0, min_width: float = 0.0) -> void:
 	def = d
-	custom_minimum_size = Vector2(min_width, 0)
-	var row: HBoxContainer = UiKit.hbox(7)
-	row.add_child(UiKit.icon(texture, icon_size))
-	var text: VBoxContainer = UiKit.vbox(0)
-	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_title = UiKit.label(d.name, 14, UiKit.star_color(d.star) if d.star > 0 else UiKit.PAPER)
-	_note = UiKit.label(note, 12, UiKit.DIM)
-	# 文字放不下就截断，不能把面板撑宽
-	_title.clip_text = true
-	_note.clip_text = true
-	text.add_child(_title)
-	text.add_child(_note)
-	row.add_child(text)
-	add_child(row)
-	_style(false)
-	mouse_entered.connect(func() -> void: _style(true); hovered.emit(def))
-	mouse_exited.connect(func() -> void: _style(false); hovered.emit(null))
-
-
-func set_title(text: String) -> void:
-	_title.text = text
-
-
-func add_extra(c: Control) -> void:
-	get_child(0).add_child(c)
-
-
-## 灰掉：买不起、已经上阵
-func set_enabled(value: bool) -> void:
-	_enabled = value
-	modulate = Color.WHITE if value else Color(1, 1, 1, 0.5)
-
-
-## 描一圈蓝边：备战时选中的人
-func set_selected(value: bool) -> void:
-	_selected = value
-	_style(false)
-
-
-func _style(hot: bool) -> void:
-	add_theme_stylebox_override("panel", UiKit.box(Color("4c4338") if hot and _enabled else UiKit.PANEL_LIGHT, 5, 5,
-			PrepBoard.SELECT_COLOR if _selected else UiKit.LINE))
+	super(UiKit.icon(texture, icon_size), d.name, UiKit.star_color(d.star) if d.star > 0 else UiKit.PAPER, note, min_width)
+	mouse_entered.connect(func() -> void: hovered.emit(def))
+	mouse_exited.connect(func() -> void: hovered.emit(null))
+	# 学了秘籍的侠客，图标右下角压一个秘籍的字
+	if d.manual_def != null:
+		var badge: Control = ManualTile.seal(d.manual_def, 17.0)
+		badge.position = Vector2(icon_size - 13.0, icon_size - 13.0)
+		_icon.add_child(badge)

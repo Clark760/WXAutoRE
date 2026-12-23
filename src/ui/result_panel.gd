@@ -45,26 +45,39 @@ func show_settle(run: RunState) -> void:
 		" + 利息 %d 两" % h.interest if h.interest > 0 else "", run.silver], 16, UiKit.GOLD, true))
 	if h.xp > 0:
 		_body.add_child(UiKit.label("门派经验 +%d　现在 %d 级，可以带 %d 人" % [h.xp, run.level, run.unit_cap()], 15, UiKit.PAPER, true))
+	if not run.manual_reward.is_empty():
+		_body.add_child(HSeparator.new())
+		_body.add_child(UiKit.label("从战场上捡到几本秘籍，留一本（不要钱）", 16, UiKit.GOLD))
+		for k in run.manual_reward.size():
+			var m: ManualDef = run.manual_reward[k]
+			var t := ManualTile.new(m, "%s\n%s" % [m.kind_name(), ManualTile.advice(m, run.heroes())], 46)
+			t.hovered.connect(func(shown: ManualDef) -> void: _info.show_manual(shown, run.heroes()))
+			t.clicked.connect(func() -> void: _choose(run.choose_manual.bind(k)))
+			_body.add_child(t)
 	if not run.reward.is_empty():
 		_body.add_child(HSeparator.new())
 		_body.add_child(UiKit.label("有侠客慕名来投，选一位（不要钱）", 16, UiKit.GOLD))
-		var owned: Array = run.heroes().map(func(u: OwnedUnit) -> UnitDef: return u.def)
+		var owned: Array = run.heroes().map(func(u: OwnedUnit) -> UnitDef: return u.learned)
 		for k in run.reward.size():
 			var d: UnitDef = run.reward[k]
 			var pairs: int = UnitInfo.pair_lines(d, owned).size()
 			var t := UnitTile.new(d, _atlas.texture_for(d), "%s %s\n%s" % [UiKit.stars(d.star),
 				d.sect_def.name if d.sect_def != null else "江湖散人", "和手上的侠客有 %d 组搭配" % pairs if pairs > 0 else "暂时没有搭配"], 46)
 			t.hovered.connect(func(shown: UnitDef) -> void: _info.show_unit(shown, owned))
-			t.clicked.connect(func() -> void: _choose(k))
+			t.clicked.connect(func() -> void: _choose(run.choose_reward.bind(k)))
 			_body.add_child(t)
-	else:
+	if not run.has_reward():
 		_body.add_child(UiKit.primary("去第 %d 关" % (run.stage_index + 2), func() -> void: continue_requested.emit()))
 
 
-func _choose(k: int) -> void:
-	_run.choose_reward(k)
+## 挑完一样；这一关送两样的话，接着挑下一样，都挑完才走
+func _choose(pick: Callable) -> void:
+	pick.call()
 	_info.show_unit(null, [])
-	continue_requested.emit()
+	if _run.has_reward():
+		show_settle(_run)
+	else:
+		continue_requested.emit()
 
 
 func show_loss(run: RunState, lanes: LaneStatus) -> void:
@@ -114,7 +127,8 @@ func show_victory(run: RunState) -> void:
 		_body.add_child(UiKit.label("第 %d 关　%s　%.0f 秒　上阵 %d 剩 %d　连携 %d 次" % [
 			k + 1, h.stage.name, h.seconds, h.allies, h.allies_left, h.combos], 14, UiKit.PAPER, true))
 	_add_reports()
-	_body.add_child(UiKit.label("战斗一共 %.0f 秒，请到 %d 位侠客" % [total, run.heroes().size()], 15, UiKit.GOLD, true))
+	_body.add_child(UiKit.label("战斗一共 %.0f 秒，请到 %d 位侠客，得了 %d 本秘籍" % [
+			total, run.heroes().size(), run.manuals.size()], 15, UiKit.GOLD, true))
 	var flow := HFlowContainer.new()
 	for u: OwnedUnit in run.heroes():
 		var i: TextureRect = UiKit.icon(_atlas.texture_for(u.def), 38)

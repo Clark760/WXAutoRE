@@ -1,0 +1,5 @@
+[
+  { "id": "manual_new_all", "name": "醉打山门", "glyph": "醉", "description": "新 Mod 加的秘籍：三样一起写", "cost": 5,
+    "skill": "skill_manual_jieli", "buff": "buff_manual_ningqi",
+    "ultimate": { "tags": ["skill_blade"], "effects": [{ "op": "damage", "type": "external", "base": 10 }] } }
+]

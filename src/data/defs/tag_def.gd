@@ -39,3 +39,12 @@ static func mask_of(ids: Array, wanted_kind: String, data: GameData, ctx: LoadCo
 			continue
 		out |= t.mask()
 	return out
+
+
+## 一组标签的显示名，界面用
+static func names_of(ids: Array, data: GameData) -> PackedStringArray:
+	var out := PackedStringArray()
+	for id in ids:
+		if data.tag(id) != null:
+			out.append(data.tag(id).name)
+	return out

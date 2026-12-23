@@ -54,6 +54,10 @@ func skill(id: String) -> SkillDef:
 	return table("skills").get(id)
 
 
+func manual(id: String) -> ManualDef:
+	return table("manuals").get(id)
+
+
 func sect(id: String) -> SectDef:
 	return table("sects").get(id)
 

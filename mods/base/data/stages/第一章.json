@@ -20,6 +20,7 @@
       { "unit": "enemy_bandit", "count": 15, "area": 1 },
       { "unit": "enemy_archer", "count": 10 }
     ],
+    "manual_reward": true,
     "reference_solution": "ref_stage_02"
   },
   {
@@ -50,6 +51,7 @@
       { "unit": "enemy_cultist", "count": 25, "area": 2 },
       { "unit": "enemy_archer", "count": 20 }
     ],
+    "manual_reward": true,
     "reference_solution": "ref_stage_04"
   },
   {
@@ -58,12 +60,12 @@
     "description": "中路最宽、人最多；两侧的窄路上有死士，漏一个就输。",
     "map": "map_daying",
     "enemies": [
-      { "unit": "enemy_cult_elder", "count": 4, "area": 1 },
-      { "unit": "enemy_cult_deathsworn", "count": 3, "area": 0 },
-      { "unit": "enemy_cult_deathsworn", "count": 3, "area": 2 },
-      { "unit": "enemy_cultist", "count": 20, "area": 0 },
-      { "unit": "enemy_cultist", "count": 65, "area": 1 },
-      { "unit": "enemy_cultist", "count": 20, "area": 2 },
+      { "unit": "enemy_cult_elder", "count": 6, "area": 1 },
+      { "unit": "enemy_cult_deathsworn", "count": 4, "area": 0 },
+      { "unit": "enemy_cult_deathsworn", "count": 4, "area": 2 },
+      { "unit": "enemy_cultist", "count": 19, "area": 0 },
+      { "unit": "enemy_cultist", "count": 63, "area": 1 },
+      { "unit": "enemy_cultist", "count": 19, "area": 2 },
       { "unit": "enemy_archer", "count": 5, "area": 0 },
       { "unit": "enemy_archer", "count": 25, "area": 1 },
       { "unit": "enemy_archer", "count": 5, "area": 2 }
@@ -78,9 +80,9 @@
     "map": "map_xuedao",
     "enemies": [
       { "unit": "enemy_boss_xuedao", "count": 1, "area": 1 },
-      { "unit": "enemy_cult_elder", "count": 4 },
-      { "unit": "enemy_cult_deathsworn", "count": 10 },
-      { "unit": "enemy_cultist", "count": 135 },
+      { "unit": "enemy_cult_elder", "count": 7 },
+      { "unit": "enemy_cult_deathsworn", "count": 13 },
+      { "unit": "enemy_cultist", "count": 129 },
       { "unit": "enemy_archer", "count": 50 }
     ],
     "reference_solution": "ref_stage_06"

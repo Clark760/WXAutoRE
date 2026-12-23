@@ -25,6 +25,23 @@ func finish(data: GameData, ctx: LoadContext) -> void:
 				if units[j].unit == g.unit:
 					ctx.error("units[%d].unit" % k, "侠客「%s」全局唯一，不能写两次" % g.unit)
 					break
+		_learn(g, k, data, ctx)
+
+
+## 换成学过秘籍以后的定义
+func _learn(g: UnitGroupDef, k: int, data: GameData, ctx: LoadContext) -> void:
+	var m: ManualDef = data.manual(g.manual)
+	if g.unit_def == null or m == null:
+		return
+	var path: String = "units[%d].manual" % k
+	for j in k:
+		if units[j].manual == g.manual:
+			ctx.error(path, "秘籍「%s」全局唯一，不能写两次" % g.manual)
+	var why: String = m.learn_problem(g.unit_def)
+	if why != "":
+		ctx.error(path, why)
+	else:
+		g.unit_def = m.applied(g.unit_def)
 
 
 func unit_count() -> int:

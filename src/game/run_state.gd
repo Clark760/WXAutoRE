@@ -25,12 +25,17 @@ var xp: int = 0
 var pool: HeroPool
 ## 商店的几个位置：UnitDef，买走以后是 null
 var shop: Array = []
+## 还没拿到的秘籍；商店的秘籍位置：ManualDef，买走以后是 null；手里的秘籍（装上的也在里面），谁学了看 OwnedUnit.manual
+var manual_pool: ManualPool
+var manual_shop: Array = []
+var manuals: Array = []
 ## 手里的全部单位（Array of OwnedUnit），上没上阵看 cell
 var units: Array = []
 ## 这一关的敌人：一组 [UnitDef, 格子]，开战前就全部可见（D-020）
 var enemies: Array = []
 ## 结算时可以挑的侠客，挑过或者没有就是空的
 var reward: Array = []
+var manual_reward: Array = []
 ## 每打完一关记一条：打了多久、剩多少人、施法和连携次数、谁从哪一路破的门、收入明细
 var history: Array = []
 
@@ -46,6 +51,7 @@ func _init(p_data: GameData, p_chapter: ChapterDef, p_seed: int) -> void:
 	_rng.seed = p_seed
 	silver = economy.start_silver
 	pool = HeroPool.new(data.heroes(), _rng)
+	manual_pool = ManualPool.new(data.sorted("manuals"), p_seed)
 	_enter_stage()
 
 
@@ -85,6 +91,14 @@ func deployed_count() -> int:
 
 func heroes() -> Array:
 	return units.filter(func(u: OwnedUnit) -> bool: return u.def.kind == "hero")
+
+
+## 学了这本秘籍的人，没人学是 null
+func learner_of(m: ManualDef) -> OwnedUnit:
+	for u: OwnedUnit in units:
+		if u.manual == m:
+			return u
+	return null
 
 
 ## 弟子队，一队一个数组，按招募的先后
@@ -149,6 +163,22 @@ func buy(slot: int) -> OwnedUnit:
 	return _gain(d)
 
 
+func manual_problem(slot: int) -> String:
+	if phase != Phase.PREP or slot < 0 or slot >= manual_shop.size() or manual_shop[slot] == null:
+		return "这个位置没有秘籍"
+	return _silver_problem(manual_shop[slot].cost)
+
+
+func buy_manual(slot: int) -> ManualDef:
+	if manual_problem(slot) != "":
+		return null
+	var m: ManualDef = manual_shop[slot]
+	silver -= m.cost
+	manual_shop[slot] = null
+	manuals.append(m)
+	return m
+
+
 func refresh_problem() -> String:
 	return "现在不能刷新" if phase != Phase.PREP else _silver_problem(economy.refresh_cost)
 
@@ -205,6 +235,29 @@ func disband(squad: int) -> bool:
 		return false
 	silver += economy.squad_refund
 	return true
+
+
+# ---------- 秘籍（设计文档 5.5） ----------
+
+func learn_problem(u: OwnedUnit, m: ManualDef) -> String:
+	if phase != Phase.PREP or not manuals.has(m):
+		return "现在不能装秘籍"
+	return m.learn_problem(u.def)
+
+
+## 让 u 学 m。m 原来在别人身上就先取下；u 原来学的那本回到手上
+func learn(u: OwnedUnit, m: ManualDef) -> bool:
+	if learn_problem(u, m) != "":
+		return false
+	unlearn(m)
+	u.manual = m
+	return true
+
+
+func unlearn(m: ManualDef) -> void:
+	var u: OwnedUnit = learner_of(m)
+	if phase == Phase.PREP and u != null:
+		u.manual = null
 
 
 # ---------- 布阵 ----------
@@ -339,7 +392,7 @@ func start_battle() -> BattleSim:
 
 ## 按当前的布阵搭这一关的战斗。同一关搭多少次过程都一样，失败回放就靠它重算一遍。
 func build_battle() -> BattleSim:
-	var allies: Array = deployed().map(func(u: OwnedUnit) -> Array: return [u.def, u.cell, u.guard])
+	var allies: Array = deployed().map(func(u: OwnedUnit) -> Array: return [u.learned, u.cell, u.guard])
 	return BattleSetup.build(data, map(), allies, enemies, _battle_seed())
 
 
@@ -373,8 +426,12 @@ func finish_battle(sim: BattleSim) -> void:
 	# 商店里没买的先放回卡池，关卡奖励从整个卡池里抽
 	pool.put_back(shop)
 	shop = []
+	manual_pool.put_back(manual_shop)
+	manual_shop = []
 	if stage().reward_min_star > 0:
 		reward = pool.draw_reward(economy.reward_choices, stage().reward_min_star, stage().reward_max_star)
+	if stage().manual_reward:
+		manual_reward = manual_pool.draw(economy.reward_choices)
 
 
 ## 挑一个关卡奖励，其余的放回卡池
@@ -388,9 +445,25 @@ func choose_reward(k: int) -> OwnedUnit:
 	return _gain(d)
 
 
+## 挑一本关卡奖励的秘籍，其余的放回去
+func choose_manual(k: int) -> ManualDef:
+	if phase != Phase.SETTLE or k < 0 or k >= manual_reward.size():
+		return null
+	var m: ManualDef = manual_reward.pop_at(k)
+	manual_pool.put_back(manual_reward)
+	manual_reward = []
+	manuals.append(m)
+	return m
+
+
+## 还有奖励没挑
+func has_reward() -> bool:
+	return not reward.is_empty() or not manual_reward.is_empty()
+
+
 ## 进入下一关的准备阶段。还有奖励没挑时不能走。
 func next_stage() -> bool:
-	if phase != Phase.SETTLE or not reward.is_empty():
+	if phase != Phase.SETTLE or has_reward():
 		return false
 	for u: OwnedUnit in units:
 		_leave(u)
@@ -424,6 +497,8 @@ func _roll_shop() -> void:
 	shop = pool.draw_shop(economy.shop_slots, level_def().star_odds)
 	while shop.size() < economy.shop_slots:
 		shop.append(null)
+	manual_pool.put_back(manual_shop)
+	manual_shop = manual_pool.draw(economy.manual_slots)
 
 
 func _gain(d: UnitDef, squad: int = -1) -> OwnedUnit:

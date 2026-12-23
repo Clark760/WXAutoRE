@@ -23,6 +23,8 @@ func _finish(run: RunState, won: bool) -> void:
 func _next(run: RunState) -> void:
 	if not run.reward.is_empty():
 		run.choose_reward(0)
+	if not run.manual_reward.is_empty():
+		run.choose_manual(0)
 	run.next_stage()
 
 
@@ -181,17 +183,20 @@ func test_settle_income_and_reward() -> void:
 	check_eq([run.stage_index, run.phase, run.enemies.size(), hero.cell], [1, RunState.Phase.PREP, 40, -1], "第 2 关，站位清空")
 
 
-func test_only_odd_stages_give_reward() -> void:
+func test_rewards_alternate() -> void:
 	var run: RunState = _run()
 	var hero: OwnedUnit = _hero(run, "hero_shaolin_gunseng")
 	var got: Array = []
+	var manuals: Array = []
 	while run.phase == RunState.Phase.PREP:
 		run.place(hero, run.map().deploy_cells[0])
 		_finish(run, true)
 		got.append(run.reward.map(func(d: UnitDef) -> int: return d.star))
+		manuals.append(run.manual_reward.size())
 		_next(run)
 	check_eq(run.phase, RunState.Phase.WON, "打完 6 关通关")
-	check_eq(got.map(func(l: Array) -> int: return l.size()), [3, 0, 3, 0, 3, 0], "第 1、3、5 关有奖励")
+	check_eq(got.map(func(l: Array) -> int: return l.size()), [3, 0, 3, 0, 3, 0], "第 1、3、5 关送侠客")
+	check_eq(manuals, [0, 3, 0, 3, 0, 0], "第 2、4 关送秘籍")
 	check(got[2].min() >= 3 and got[4].min() >= 4, "第 3 关 3 星起，第 5 关 4 星起：%s" % [got])
 
 

@@ -6,6 +6,13 @@ extends RefCounted
 const NO_SPOT: Vector2i = Vector2i(1 << 20, 0)
 
 var def: UnitDef
+## 学的秘籍，null = 没有。只有侠客有
+var manual: ManualDef = null:
+	set(m):
+		manual = m
+		learned = m.applied(def) if m != null else def
+## 学了秘籍以后的定义，没有秘籍时就是 def：功法、搭配、战斗都看它
+var learned: UnitDef
 ## 部署在哪一格，-1 = 没上阵
 var cell: int = -1
 ## 弟子属于哪一队；侠客是 -1
@@ -20,6 +27,7 @@ var spot: Vector2i = NO_SPOT
 
 func _init(p_def: UnitDef = null, p_squad: int = -1) -> void:
 	def = p_def
+	learned = p_def
 	squad = p_squad
 
 

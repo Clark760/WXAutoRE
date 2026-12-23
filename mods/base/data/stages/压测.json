@@ -14,9 +14,9 @@
     "map": "map_xuedao",
     "enemies": [
       { "unit": "enemy_boss_xuedao", "count": 1 },
-      { "unit": "enemy_cult_elder", "count": 4 },
-      { "unit": "enemy_cultist", "count": 135 },
-      { "unit": "enemy_cult_deathsworn", "count": 10 },
+      { "unit": "enemy_cult_elder", "count": 7 },
+      { "unit": "enemy_cultist", "count": 129 },
+      { "unit": "enemy_cult_deathsworn", "count": 13 },
       { "unit": "enemy_archer", "count": 50 }
     ]
   },

@@ -23,6 +23,10 @@ var drag_units: Array = []
 var drag_cells: PackedInt32Array = PackedInt32Array()
 var drag_at: Vector2 = Vector2.ZERO
 var hover_enemy_cell: int = -1
+## 正拖着一本秘籍：能学的人描金圈；停在 trial_unit 身上时，连线按他学了以后（trial_defs，见 SkillPairs.trial）画
+var learners: Array = []
+var trial_unit: OwnedUnit
+var trial_defs: Dictionary = {}
 
 var _map: BattleMap
 var _map_layer: MapLayer
@@ -45,6 +49,9 @@ func bind(p_run: RunState) -> void:
 	drag_units = []
 	drag_cells = PackedInt32Array()
 	box = Rect2()
+	learners = []
+	trial_unit = null
+	trial_defs = {}
 	queue_redraw()
 
 
@@ -120,10 +127,17 @@ func _draw_token(d: UnitDef, at: Vector2, alpha: float) -> void:
 	draw_texture_rect(atlas.texture_for(d), Rect2(at - Vector2(size, size) * 0.5, Vector2(size, size)), false, Color(1, 1, 1, alpha))
 
 
-## 选中的描一圈；编了组的在右下角写组号，驻守的是蓝底，没编组但驻守的写"守"
+## 选中的描一圈；编了组的在右下角写组号，驻守的是蓝底，没编组但驻守的写"守"；学了秘籍的在右上角写秘籍的字
 func _draw_marks(u: OwnedUnit, at: Vector2, zoom: float) -> void:
 	if selected.has(u):
 		draw_arc(at, HEX_SIZE * (1.12 if u.def.is_hero else 0.88), 0.0, TAU, 32, SELECT_COLOR, 2.5 / zoom, true)
+	if learners.has(u):
+		draw_arc(at, HEX_SIZE * 1.12, 0.0, TAU, 32, UiKit.GREEN if u == trial_unit else UiKit.GOLD, (4.0 if u == trial_unit else 2.0) / zoom, true)
+	if u.manual != null:
+		var top: Vector2 = at + Vector2(HEX_SIZE, -HEX_SIZE) * 0.58
+		var side: Vector2 = Vector2(14.0, 14.0) / zoom
+		draw_rect(Rect2(top - side * 0.5, side), UiKit.manual_color(u.manual))
+		_text.draw(self, u.manual.glyph, top, 10, UiKit.PAPER, zoom)
 	if u.group > 0 or u.guard:
 		var corner: Vector2 = at + Vector2(HEX_SIZE, HEX_SIZE) * 0.58
 		draw_circle(corner, 7.0 / zoom, Color("2f5fb0") if u.guard else Color("4a4036"), true, -1.0, true)
@@ -139,12 +153,16 @@ func _draw_lanes(zoom: float) -> void:
 		_text.draw(self, _map.lane_names[lane] + "城门", sum / _map.gate_areas[lane].size(), 14, UiKit.PAPER, zoom)
 
 
+func _def_of(u: OwnedUnit) -> UnitDef:
+	return trial_defs.get(u, u.learned)
+
+
 ## 有直接连携的侠客之间连线：在连携半径内是实线，够不着是虚线；指着或拖着谁，就突出他的
 func _draw_combos(zoom: float) -> void:
 	var heroes: Array = run.heroes().filter(func(u: OwnedUnit) -> bool: return _cell_of(u) >= 0)
 	for a: OwnedUnit in heroes:
 		for b: OwnedUnit in heroes:
-			for p in SkillPairs.combos(a.def, b.def):
+			for p in SkillPairs.combos(_def_of(a), _def_of(b)):
 				var from: Vector2 = _pixel[_cell_of(a)]
 				var to: Vector2 = _pixel[_cell_of(b)]
 				var steps: int = _map.distance(_cell_of(a), _cell_of(b))

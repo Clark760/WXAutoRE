@@ -82,6 +82,10 @@ func test_mod_adds_sect_and_chapter() -> void:
 	check_eq(run.recruit_problem(data.unit("disciple_new_gaibang")), "", "有本门侠客就能招新门派的弟子")
 	var sim: BattleSim = run.build_battle()
 	check(sim.buffs.find(0, data.buff("buff_sect_shaolin_tiebu")) >= 0, "新门派的联动生效")
+	var m: ManualDef = data.manual("manual_new_all")
+	var luohan: UnitDef = m.applied(data.unit("hero_shaolin_luohan"))
+	check_eq([run.manual_pool.manuals.size() + run.manual_shop.size(), m.cost], [13, 5], "新秘籍进了池子")
+	check_eq([luohan.skill_defs.size(), luohan.start_buffs.size(), luohan.skill_defs[0].effects.size()], [3, 1, 4], "三样同时生效")
 
 
 func test_broken_run_data() -> void:
@@ -97,6 +101,19 @@ func test_broken_run_data() -> void:
 	_expect(data, ["map_small", "lanes", "写了 2 路的名字，但地图有 1 片连着的城门"], "路名和城门对不上")
 	_expect(data, ["stage_small", "reward.min_star", "不能大于 max_star"], "奖励星级写反")
 	_expect(data, ["economy.json", "hero_cost", "正好 5 项"], "价钱要写 5 个")
+	_expect(data, ["manual_empty", "至少写一个"], "秘籍什么都没给")
+	_expect(data, ["manual_mp_full", "skill", "满蓝触发", "抢内力"], "秘籍教满蓝大招")
+	_expect(data, ["manual_debuff", "buff", "是减益"], "秘籍给自己挂减益")
+	_expect(data, ["manual_bad_effect", "ultimate.effects[0].op", "是不是想写 \"knockback\""], "心法的效果写错")
+	_expect(data, ["manual_two_glyphs", "glyph", "应当是一个字"], "代表字写了两个")
+
+
+func test_broken_lineup_manuals() -> void:
+	var data: GameData = _load_with("broken_run")
+	_expect(data, ["lineup_bad_manual", "units[0].manual", "不是打敌人的"], "清风道人学不了震山劲")
+	_expect(data, ["lineup_bad_manual", "units[1].manual", "只有侠客能学"], "弟子不能学")
+	_expect(data, ["lineup_bad_manual", "units[3].manual", "全局唯一"], "同一本写了两次")
+	_expect(data, ["stage_small", "enemies[0].manual", "只有阵容里的侠客"], "敌人不能学")
 
 
 ## 经济的跨字段检查：单独改等级表

@@ -11,6 +11,8 @@ var description: String = ""
 ## 打赢以后侠客三选一的星级范围，最低星级 0 = 没有
 var reward_min_star: int = 0
 var reward_max_star: int = 5
+## 打赢以后秘籍几选一（选几本看 economy 的 reward_choices）
+var manual_reward: bool = false
 var reference_solution: String = ""
 
 var map_def: MapDef = null
@@ -29,6 +31,8 @@ func finish(data: GameData, ctx: LoadContext) -> void:
 		if g.unit_def != null and not g.unit_def.is_enemy_side():
 			ctx.error("enemies[%d].unit" % k, "「%s」的种类是 %s，关卡里只能放敌方单位（enemy / elite / boss）" % [
 				g.unit, g.unit_def.kind])
+		if g.manual != "":
+			ctx.error("enemies[%d].manual" % k, "只有阵容里的侠客能学秘籍")
 	if map_def == null or map_def.battle_map == null:
 		return
 	var m: BattleMap = map_def.battle_map

@@ -3,7 +3,7 @@ extends RefCounted
 
 ## 注册表：所有数据类型的结构都在这里声明一次（设计文档 8.3）。
 ## Mod 加载按它校验，tools/gen_mod_doc.gd 按它生成 doc/mod数据格式.md，两边不会对不上。
-## 类型的顺序就是检查顺序：后面的类型可以引用前面的（功法引用 Buff，单位引用门派和功法，章节引用关卡）。
+## 类型的顺序就是检查顺序：后面的类型可以引用前面的（功法引用 Buff，单位引用门派和功法，阵容引用秘籍，章节引用关卡）。
 ## 功法的触发器、选择器、条件、效果登记在 SkillRegistry。
 
 const K := FieldSpec.Kind
@@ -161,6 +161,22 @@ static func _build_types() -> Array:
 		]))
 	out.append(units)
 
+	var manuals := DefSchema.new("manuals", "秘籍", ManualDef,
+			"装在侠客身上，每人一本。skill 教一个功法（招式），ultimate 改他的满蓝大招、buff 给常驻加成（心法）；三样至少写一样。")
+	manuals.add(_id()) \
+		.add(_f("name", K.STRING, "显示名称").req()) \
+		.add(_f("glyph", K.CHAR, "代表这本秘籍的一个字，标在图标和棋子上").req()) \
+		.add(_f("description", K.STRING, "说明，显示在商店和详情里").req()) \
+		.add(_f("cost", K.INT, "在商店里卖多少银两").or_default(3).between(0, 1000)) \
+		.add(_f("skill", K.REF, "教给他的功法。不能是满蓝触发（mp_full），会和他自己的大招抢内力").refs("skills")) \
+		.add(_f("buff", K.REF, "开战时挂在他身上的 Buff，只能是增益").refs("buffs")) \
+		.add(_f("ultimate", K.OBJECT, "改他的满蓝大招").with_fields([
+			_f("tags", K.REF_LIST, "大招多带几个技能标签，队友就能接这一招", "ultimate_tags").refs("tags").or_default([]),
+			_f("effects", K.VARIANT_LIST, "大招多几个效果，写法和功法的 effects 完全一样。作用的一方和大招不一致的侠客学不了",
+					"ultimate_effects").or_default([]).variants(SkillRegistry.effects()),
+		]))
+	out.append(manuals)
+
 	var maps := DefSchema.new("maps", "地图", MapDef, "字符画地图，加载时检查：每行等长、只用规定的字符、每个出生区格子都能走到城门。")
 	maps.add(_id()) \
 		.add(_f("name", K.STRING, "显示名称").req()) \
@@ -174,7 +190,8 @@ static func _build_types() -> Array:
 	group.has_id = false
 	group.add(_f("unit", K.REF, "单位").refs("units").req()) \
 		.add(_f("count", K.INT, "数量").req().between(1, 1000)) \
-		.add(_f("area", K.INT, "区域编号（从左到右 0、1、2…）；-1 表示在所有区域里平均分").or_default(-1).between(-1, 99))
+		.add(_f("area", K.INT, "区域编号（从左到右 0、1、2…）；-1 表示在所有区域里平均分").or_default(-1).between(-1, 99)) \
+		.add(_f("manual", K.REF, "侠客学的秘籍，只有阵容里能写").refs("manuals"))
 
 	var lineups := DefSchema.new("lineups", "阵容", LineupDef, "我方的一套阵容：关卡的参考解、压测场景用。只能放 hero / disciple。")
 	lineups.add(_id()) \
@@ -194,6 +211,7 @@ static func _build_types() -> Array:
 			_f("min_star", K.INT, "最低星级，0 = 没有奖励", "reward_min_star").or_default(0).between(0, 5),
 			_f("max_star", K.INT, "最高星级", "reward_max_star").or_default(5).between(1, 5),
 		])) \
+		.add(_f("manual_reward", K.BOOL, "打赢以后秘籍三选一").or_default(false)) \
 		.add(_f("reference_solution", K.REF, "参考解：一套能稳定通关的阵容，压测 B5 用它验收这一关").refs("lineups"))
 	out.append(stages)
 
@@ -243,6 +261,7 @@ static func _build_types() -> Array:
 		.add(_f("interest_step", K.INT, "利息：过关时每持有这么多银两 +1").or_default(10).between(1, 100000)) \
 		.add(_f("interest_max", K.INT, "利息上限").or_default(3).between(0, 100000)) \
 		.add(_f("shop_slots", K.INT, "商店一次刷出几个侠客").or_default(3).between(1, 10)) \
+		.add(_f("manual_slots", K.INT, "商店一次刷出几本秘籍").or_default(1).between(0, 10)) \
 		.add(_f("refresh_cost", K.INT, "刷新商店的价钱；每关开始自动免费刷新一次").or_default(2).between(0, 1000)) \
 		.add(_f("hero_cost", K.NUMBER_LIST, "1～5 星侠客的价钱").or_default([1, 2, 3, 4, 5]).between(5, 5)) \
 		.add(_f("reward_choices", K.INT, "关卡奖励几选一").or_default(3).between(1, 10)) \

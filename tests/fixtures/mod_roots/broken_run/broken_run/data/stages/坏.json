@@ -1,7 +1,7 @@
 [
   {
     "id": "stage_small", "name": "部署区太小", "map": "map_small",
-    "enemies": [{ "unit": "enemy_bandit", "count": 2 }],
+    "enemies": [{ "unit": "enemy_bandit", "count": 2, "manual": "manual_ningqi" }],
     "reward": { "min_star": 4, "max_star": 2 }
   }
 ]

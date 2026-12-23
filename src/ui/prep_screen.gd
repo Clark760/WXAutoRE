@@ -5,6 +5,7 @@ extends Control
 ## 所有规则都在 RunState：这里只把鼠标操作翻译成它的方法，再按它的字段整个刷新一遍。
 ## 拖放：名册卡片或场上棋子按住拖到部署区；拖到界面上任何一块面板 = 下阵。
 ## 弟子从名册里一拖就是一队；场上的弟子单独拖，按住 Shift 拖整队。右键 = 下阵。
+## 秘籍按住拖到侠客身上（名册卡片、场上棋子都行）就学会，拖着停在谁身上就能预览他学了以后；拖到别处或右键 = 取下。
 ## 选人：点一个人、在空地上拉框、双击选同一种人；按住 Shift 再点或再框是加选。选中一群人后拖其中一个，整群保持队形一起走。
 ## 编组：Ctrl+数字 把选中的人编成一组，Shift+数字 加进去，按数字选中整组；按组或按选中的人设迎击 / 驻守（G 切换）。
 
@@ -16,6 +17,8 @@ const SIDE: float = 292.0
 const BOTTOM: float = 198.0
 ## 名册上面编组条占的高度
 const GROUPS: float = 46.0
+## 名册右边秘籍那一栏的宽度，放得下两列
+const MANUALS: float = 252.0
 const TOAST_SECONDS: float = 2.2
 
 var run: RunState
@@ -54,6 +57,14 @@ var _boxing: bool = false
 var _drag_anchor: OwnedUnit
 var _groups: GroupBar
 var _picks: HBoxContainer
+var _manuals: HFlowContainer
+var _manual_title: Label
+## 名册里侠客的卡片 → 是谁：拖秘籍时找鼠标底下的人
+var _hero_tiles: Dictionary = {}
+## 正拖着的秘籍、跟着鼠标的图标、鼠标停在谁身上
+var _drag_manual: ManualDef
+var _ghost: Control
+var _learner: OwnedUnit
 
 
 func _init(atlas: GlyphAtlas, p_board: PrepBoard, camera: MapCamera) -> void:
@@ -87,6 +98,7 @@ func open(p_run: RunState) -> void:
 	_select([])
 	_stop_press()
 	_stop_drag()
+	_stop_manual_drag()
 	refresh()
 	fit_camera()
 
@@ -171,8 +183,11 @@ func _build_right() -> void:
 func _build_bottom() -> void:
 	var p: PanelContainer = _panel(0, 1, 1, 1, Rect2(0, -BOTTOM, 0, BOTTOM))
 	p.add_theme_stylebox_override("panel", UiKit.box(UiKit.PANEL, 0, 8))
+	var halves: HBoxContainer = UiKit.hbox(12)
+	p.add_child(halves)
 	var v: VBoxContainer = UiKit.vbox(5)
-	p.add_child(v)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	halves.add_child(v)
 	var head: HBoxContainer = UiKit.hbox(6)
 	head.custom_minimum_size = Vector2(0, 30)
 	v.add_child(head)
@@ -181,15 +196,31 @@ func _build_bottom() -> void:
 	head.add_child(UiKit.spacer())
 	_picks = UiKit.hbox(6)
 	head.add_child(_picks)
+	_roster = _flow(v)
+	# 右边一栏是手上的秘籍
+	halves.add_child(VSeparator.new())
+	var bag: VBoxContainer = UiKit.vbox(5)
+	bag.custom_minimum_size = Vector2(MANUALS, 0)
+	halves.add_child(bag)
+	_manual_title = UiKit.label("", 13, UiKit.DIM)
+	_manual_title.custom_minimum_size = Vector2(0, 30)
+	_manual_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	bag.add_child(_manual_title)
+	_manuals = _flow(bag)
+
+
+## 能上下滚的一片卡片，放满一行自动换行
+func _flow(parent: Control) -> HFlowContainer:
 	var s := ScrollContainer.new()
 	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	s.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(s)
-	_roster = HFlowContainer.new()
-	_roster.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_roster.add_theme_constant_override("h_separation", 6)
-	_roster.add_theme_constant_override("v_separation", 6)
-	s.add_child(_roster)
+	parent.add_child(s)
+	var f := HFlowContainer.new()
+	f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	f.add_theme_constant_override("h_separation", 6)
+	f.add_theme_constant_override("v_separation", 6)
+	s.add_child(f)
+	return f
 
 
 ## 编组条，浮在名册上面、战场下边
@@ -228,6 +259,7 @@ func refresh() -> void:
 	_refresh_left()
 	_refresh_right()
 	_refresh_roster()
+	_refresh_manuals()
 	_refresh_groups()
 	board.queue_redraw()
 
@@ -298,10 +330,7 @@ func _refresh_right() -> void:
 	for k in run.shop.size():
 		var d: UnitDef = run.shop[k]
 		if d == null:
-			var empty := PanelContainer.new()
-			empty.add_theme_stylebox_override("panel", UiKit.box(Color("2c2722"), 5, 16, UiKit.LINE))
-			empty.add_child(UiKit.label("已经请走", 13, UiKit.DIM))
-			_shop.add_child(empty)
+			_shop.add_child(_sold("已经请走"))
 			continue
 		var pairs: int = UnitInfo.pair_lines(d, owned).size()
 		var t := UnitTile.new(d, _atlas.texture_for(d), "%s %s\n%s" % [UiKit.stars(d.star),
@@ -310,6 +339,17 @@ func _refresh_right() -> void:
 		t.set_enabled(run.buy_problem(k) == "")
 		t.hovered.connect(_show_info)
 		t.clicked.connect(func() -> void: _do(run.buy_problem(k), func() -> void: run.buy(k)))
+		_shop.add_child(t)
+	for k in run.manual_shop.size():
+		var m: ManualDef = run.manual_shop[k]
+		if m == null:
+			_shop.add_child(_sold("已经买走"))
+			continue
+		var t := ManualTile.new(m, "秘籍 · %s\n%s" % [m.kind_name(), ManualTile.advice(m, run.heroes())], 44)
+		t.add_extra(UiKit.label("%d 两" % m.cost, 16, UiKit.GOLD))
+		t.set_enabled(run.manual_problem(k) == "")
+		t.hovered.connect(_show_manual)
+		t.clicked.connect(func() -> void: _do(run.manual_problem(k), func() -> void: run.buy_manual(k)))
 		_shop.add_child(t)
 	_refresh.text = "换一批　%d 两" % run.economy.refresh_cost
 	_refresh.disabled = run.refresh_problem() != ""
@@ -325,15 +365,48 @@ func _refresh_right() -> void:
 		_recruits.add_child(t)
 
 
+## 商店里买空的位置
+func _sold(text: String) -> Control:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", UiKit.box(Color("2c2722"), 5, 16, UiKit.LINE))
+	p.add_child(UiKit.label(text, 13, UiKit.DIM))
+	return p
+
+
+func _refresh_manuals() -> void:
+	UiKit.clear(_manuals)
+	_manual_title.text = "秘籍　拖到侠客身上就学会" if not run.manuals.is_empty() else "秘籍　还没有"
+	if run.manuals.is_empty():
+		var tip: Label = UiKit.label("右边商店每次刷一本，第 2、4 关打完三选一。每位侠客能学一本，备战时随便换。", 13, UiKit.DIM, true)
+		tip.custom_minimum_size = Vector2(MANUALS - 12.0, 0)
+		_manuals.add_child(tip)
+	for m: ManualDef in run.manuals:
+		var u: OwnedUnit = run.learner_of(m)
+		var t := ManualTile.new(m, "→ %s" % u.def.name if u != null else "还没人学", 28, 118)
+		t.set_enabled(u == null)
+		t.hovered.connect(_show_manual)
+		t.hovered.connect(func(shown: ManualDef) -> void: _focus(u if shown != null else null))
+		t.clicked.connect(func() -> void:
+			if u != null:
+				_pick([u], false)
+			else:
+				_say("按住「%s」拖到侠客身上就学会" % m.name))
+		t.drag_started.connect(_start_manual_drag.bind(m))
+		t.right_clicked.connect(_unlearn.bind(m))
+		_manuals.add_child(t)
+
+
 func _refresh_roster() -> void:
 	UiKit.clear(_roster)
+	_hero_tiles.clear()
 	_roster_title.text = "名册　拖到绿色的部署区上阵，拖回来或者右键下阵；弟子一拖就是一队，场上的弟子按住 Shift 拖整队" \
 			if not run.units.is_empty() else "名册是空的：先在右边买侠客、招弟子"
 	var heroes: Array = run.heroes()
 	heroes.sort_custom(func(a: OwnedUnit, b: OwnedUnit) -> bool:
 		return a.def.star > b.def.star if a.def.star != b.def.star else a.def.id < b.def.id)
 	for u: OwnedUnit in heroes:
-		_add_roster_tile([u], "%s　%s" % [UiKit.stars(u.def.star), "上阵" if u.is_deployed() else "待命"], u.is_deployed())
+		_hero_tiles[_add_roster_tile([u], "%s　%s" % [UiKit.stars(u.def.star), "上阵" if u.is_deployed() else "待命"],
+				u.is_deployed())] = u
 	for squad: Array in run.squads():
 		var on: int = squad.filter(func(u: OwnedUnit) -> bool: return u.is_deployed()).size()
 		var t: UnitTile = _add_roster_tile(squad, "上阵 %d/%d" % [on, squad.size()], on == squad.size())
@@ -344,7 +417,7 @@ func _refresh_roster() -> void:
 
 
 func _add_roster_tile(members: Array, note: String, deployed: bool) -> UnitTile:
-	var d: UnitDef = members[0].def
+	var d: UnitDef = members[0].learned
 	var group: int = members[0].group
 	if group > 0 and members.all(func(u: OwnedUnit) -> bool: return u.group == group):
 		note += " · %d 组" % group
@@ -367,7 +440,7 @@ func _add_roster_tile(members: Array, note: String, deployed: bool) -> UnitTile:
 
 
 func _owned_heroes() -> Array:
-	return run.heroes().map(func(u: OwnedUnit) -> UnitDef: return u.def)
+	return run.heroes().map(func(u: OwnedUnit) -> UnitDef: return u.learned)
 
 
 # ---------- 操作 ----------
@@ -461,8 +534,13 @@ func _say(text: String) -> void:
 
 
 func _show_info(d: UnitDef) -> void:
-	if board.drag_units.is_empty():
+	if board.drag_units.is_empty() and _drag_manual == null:
 		_info.show_unit(d, _owned_heroes())
+
+
+func _show_manual(m: ManualDef) -> void:
+	if board.drag_units.is_empty() and _drag_manual == null:
+		_info.show_manual(m, run.heroes())
 
 
 func _focus(u: OwnedUnit) -> void:
@@ -505,6 +583,86 @@ func _stop_press() -> void:
 	_boxing = false
 	board.box = Rect2()
 	board.queue_redraw()
+
+
+# ---------- 拖秘籍 ----------
+
+func _start_manual_drag(m: ManualDef) -> void:
+	_drag_manual = m
+	_learner = null
+	_info.show_unit(null, [])
+	_ghost = ManualTile.seal(m, 38.0)
+	add_child(_ghost)
+	# 学不了的卡片灰掉，场上能学的描金圈
+	board.learners = run.heroes().filter(func(u: OwnedUnit) -> bool: return m.learn_problem(u.def) == "")
+	for t: UnitTile in _hero_tiles:
+		t.modulate.a = 1.0 if board.learners.has(_hero_tiles[t]) else 0.3
+	board.queue_redraw()
+	_update_manual_drag()
+
+
+func _stop_manual_drag() -> void:
+	_drag_manual = null
+	_learner = null
+	if _ghost != null:
+		_ghost.queue_free()
+		_ghost = null
+	for t: UnitTile in _hero_tiles:
+		t.restore()
+	board.learners = []
+	board.trial_unit = null
+	board.trial_defs = {}
+	_info.show_unit(null, [])
+	_focus(null)
+	board.queue_redraw()
+
+
+## 鼠标底下的侠客：名册里的卡片，或者场上的棋子
+func _hero_at_mouse() -> OwnedUnit:
+	if _over_panel(_mouse):
+		if (_roster.get_parent() as Control).get_global_rect().has_point(_mouse):
+			for t: UnitTile in _hero_tiles:
+				if t.get_global_rect().has_point(_mouse):
+					return _hero_tiles[t]
+		return null
+	var u: OwnedUnit = run.unit_at(board.cell_at_screen(_mouse))
+	return u if u != null and u.def.kind == "hero" else null
+
+
+func _update_manual_drag() -> void:
+	_ghost.position = _mouse - _ghost.size * 0.5
+	var u: OwnedUnit = _hero_at_mouse()
+	if u == _learner:
+		return
+	_learner = u
+	var why: String = run.learn_problem(u, _drag_manual) if u != null else ""
+	var can: bool = u != null and why == ""
+	board.trial_unit = u if can else null
+	board.trial_defs = SkillPairs.trial(u, _drag_manual, run.heroes()) if can else {}
+	if can:
+		# 详情和连线都按他学了以后显示，松手之前就看得到差别
+		_info.show_unit(board.trial_defs[u], board.trial_defs.values())
+	else:
+		_info.show_unit(null, [])
+		_say(why)
+	_focus(u)
+	board.queue_redraw()
+
+
+func _drop_manual() -> void:
+	var m: ManualDef = _drag_manual
+	var u: OwnedUnit = _hero_at_mouse()
+	_stop_manual_drag()
+	if u == null:
+		_unlearn(m)
+	else:
+		_do(run.learn_problem(u, m), func() -> void: run.learn(u, m))
+
+
+func _unlearn(m: ManualDef) -> void:
+	run.unlearn(m)
+	_info.forget()
+	refresh()
 
 
 func _over_panel(at: Vector2) -> bool:
@@ -563,7 +721,17 @@ func _input(event: InputEvent) -> void:
 		_mouse = event.position
 	if not visible or run == null:
 		return
-	if not board.drag_units.is_empty():
+	if _drag_manual != null:
+		if event is InputEventMouseMotion:
+			_update_manual_drag()
+		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+			_drop_manual()
+			get_viewport().set_input_as_handled()
+		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+			_stop_manual_drag()
+			refresh()
+			get_viewport().set_input_as_handled()
+	elif not board.drag_units.is_empty():
 		if event is InputEventMouseMotion:
 			_update_drag()
 		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
@@ -643,5 +811,5 @@ func _unhandled_input(event: InputEvent) -> void:
 		var cell: int = board.cell_at_screen(_mouse)
 		var u: OwnedUnit = run.unit_at(cell)
 		_focus(u if u != null and (u.def.kind == "hero" or u.guard) else null)
-		_show_info(u.def if u != null else board.enemy_at(cell))
+		_show_info(u.learned if u != null else board.enemy_at(cell))
 	_camera.handle(event)

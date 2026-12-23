@@ -5,6 +5,7 @@
   "interest_step": 10,
   "interest_max": 3,
   "shop_slots": 3,
+  "manual_slots": 1,
   "refresh_cost": 2,
   "hero_cost": [1, 2, 3, 4, 5],
   "reward_choices": 3,

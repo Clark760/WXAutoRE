@@ -1,0 +1,98 @@
+[
+  {
+    "id": "manual_chansi",
+    "name": "缠丝手",
+    "glyph": "缠",
+    "description": "普攻时扣住对方关节，打伤并定身。给出手快的人，专打定身目标的队友就不愁没机会。",
+    "skill": "skill_manual_chansi"
+  },
+  {
+    "id": "manual_cuidu",
+    "name": "淬毒秘录",
+    "glyph": "淬",
+    "description": "普攻时给目标上毒。内功越高毒越重。",
+    "skill": "skill_manual_cuidu"
+  },
+  {
+    "id": "manual_jieli",
+    "name": "借力打力",
+    "glyph": "借",
+    "description": "接队友的掌力和击退，补上一记外功重手。",
+    "skill": "skill_manual_jieli"
+  },
+  {
+    "id": "manual_huifeng",
+    "name": "回风剑诀",
+    "glyph": "风",
+    "description": "接队友的暗器和毒功，跟上一道内功剑气。",
+    "skill": "skill_manual_huifeng"
+  },
+  {
+    "id": "manual_guixi",
+    "name": "龟息功",
+    "glyph": "龟",
+    "description": "被围住时定期清掉减益，加一层护盾。给顶在最前面的人。",
+    "skill": "skill_manual_guixi"
+  },
+  {
+    "id": "manual_tongqi",
+    "name": "同气连枝",
+    "glyph": "气",
+    "description": "接队友的剑气、掌力和音功，给身边的人回内力，让大家的大招来得更快。",
+    "skill": "skill_manual_tongqi"
+  },
+  {
+    "id": "manual_zhenshan",
+    "name": "震山劲",
+    "glyph": "震",
+    "description": "大招额外把敌人推开 1 格，并算作击退。远程和内功侠客也能给接击退的队友起手了。",
+    "ultimate": {
+      "tags": ["skill_knockback"],
+      "effects": [{ "op": "knockback", "distance": 1 }]
+    }
+  },
+  {
+    "id": "manual_dianxue",
+    "name": "点穴心得",
+    "glyph": "穴",
+    "description": "大招命中的敌人定身 1.5 秒。范围大招学了能定住一片。",
+    "ultimate": {
+      "effects": [{ "op": "apply_buff", "buff": "buff_manual_dianxue" }]
+    }
+  },
+  {
+    "id": "manual_pojia",
+    "name": "破甲劲",
+    "glyph": "甲",
+    "description": "大招命中的敌人两种防御降低三成，后面跟上的人打得更疼。",
+    "ultimate": {
+      "effects": [{ "op": "apply_buff", "buff": "buff_pofang" }]
+    }
+  },
+  {
+    "id": "manual_zhuihun",
+    "name": "追魂印",
+    "glyph": "印",
+    "description": "大招命中的敌人被标记，受到的伤害提高两成。",
+    "ultimate": {
+      "effects": [{ "op": "apply_buff", "buff": "buff_biaoji" }]
+    }
+  },
+  {
+    "id": "manual_jianyi",
+    "name": "剑意",
+    "glyph": "意",
+    "description": "大招带上剑气：多一段内功伤害，接剑气的队友也能跟上。",
+    "ultimate": {
+      "tags": ["skill_sword_qi"],
+      "effects": [{ "op": "damage", "type": "internal", "base": 40, "ratio": 0.6 }]
+    }
+  },
+  {
+    "id": "manual_ningqi",
+    "name": "凝气诀",
+    "glyph": "凝",
+    "description": "获得的内力提高四成，大招放得更勤。谁都能学。",
+    "buff": "buff_manual_ningqi"
+  }
+]

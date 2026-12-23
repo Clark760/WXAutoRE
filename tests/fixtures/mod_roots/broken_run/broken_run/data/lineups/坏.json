@@ -1,0 +1,8 @@
+[
+  { "id": "lineup_bad_manual", "name": "秘籍配错", "units": [
+    { "unit": "hero_wudang_qingfeng", "count": 1, "manual": "manual_zhenshan" },
+    { "unit": "disciple_shaolin_wuseng", "count": 1, "manual": "manual_ningqi" },
+    { "unit": "hero_shaolin_luohan", "count": 1, "manual": "manual_chansi" },
+    { "unit": "hero_shaolin_gunseng", "count": 1, "manual": "manual_chansi" }
+  ] }
+]

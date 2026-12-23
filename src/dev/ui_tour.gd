@@ -2,7 +2,7 @@ extends Node
 
 ## 界面走查：用真实的鼠标事件把正式游戏走一遍，边走边核对结果、截图（开发用）。
 ## 用法：godot --path . -- --tour=存截图的文件夹 --part=1（或 2、3、4）。前三段互不相干，可以同时跑；第 4 段量耗时，要单独跑。任何一处对不上，退出码为 1。
-## 第 1 段：主界面、买侠客、招弟子、拖单人 / 拖整队 / 换位 / 下阵、开战、结算三选一、下一关、失守回放、施法诊断。
+## 第 1 段：主界面、买侠客、招弟子、拖单人 / 拖整队 / 换位 / 下阵、开战、结算三选一、买秘籍和装秘籍、下一关、失守回放、施法诊断。
 ## 第 2 段：从头打到通关，第 6 关顺便看伤害数字、画中画和战报。
 ## 第 3 段：框选、编组、按组迎击 / 驻守、整组保持队形；战斗中点单位、找编组、日志、画中画。
 ## 第 4 段：第 6 关 4 倍速，小窗、伤害数字、战报、单位状态全开，量画面帧间隔（设计文档 9.4）。
@@ -115,9 +115,16 @@ func _tour_ops() -> void:
 	_check(run.heroes().any(func(u: OwnedUnit) -> bool: return u.def == want), "挑中的进了名册")
 
 	# 第 2 关按正常打法；第 3 关故意只放两个人，看失守回放
+	await _tour_manuals(run)
 	await _play_stage(player)
-	await _click(_button(game.result, "去第 3 关"))
-	_check(run.stage_index == 2, "进入第 3 关")
+	_check(run.manual_reward.size() == 3 and _manual_tiles(game.result).size() == 3, "第 2 关过关，三本秘籍挑一本")
+	await _move(_center(_manual_tiles(game.result)[1]))
+	await _wait(0.2)
+	_check(game._info.visible, "悬停秘籍显示详情")
+	await _shot("结算_秘籍三选一")
+	var book: ManualDef = run.manual_reward[1]
+	await _click(_manual_tiles(game.result)[1])
+	_check(run.stage_index == 2 and run.manuals.has(book), "挑完进入第 3 关，秘籍在手上")
 	player.prepare()
 	for u: OwnedUnit in run.deployed():
 		if run.map().lane_of[u.cell] == 2:
@@ -148,6 +155,61 @@ func _tour_ops() -> void:
 	_check(game.screen == Game.Screen.MENU, "回到主界面")
 
 	_check(game.clock.speed_index == 2, "看完回放，选的倍速还在")
+
+
+## 秘籍：买、拖到名册卡片上、拖到场上棋子上、学不了的说明原因、右键取下
+func _tour_manuals(run: RunState) -> void:
+	run.silver += 20
+	run._gain(run.data.unit("hero_wudang_qingfeng"))
+	# 固定刷出心法，才有"学不了"的情况
+	var m: ManualDef = run.data.manual("manual_zhenshan")
+	run.manual_shop[0] = m
+	var had: int = run.manuals.size()
+	game.prep.refresh()
+	await _wait(0.2)
+	await _move(_center(_manual_tiles(game.prep._shop)[0]))
+	await _wait(0.2)
+	await _shot("备战_悬停秘籍")
+	_check(game.prep._info.visible, "悬停商店里的秘籍显示详情")
+	await _click(_manual_tiles(game.prep._shop)[0])
+	_check(run.manuals.size() == had + 1 and _manual_tile(m) != null, "点一下买到秘籍")
+	await _wait(0.2)
+	var healer: Control = _roster_tile(run.data.unit("hero_wudang_qingfeng"))
+	await _press(_center(_manual_tile(m)))
+	await _move(_center(healer), 6)
+	_check(game.prep._toast.text.contains("不是打敌人的"), "拖到学不了的人身上，说明原因")
+	await _release(_center(healer))
+	_check(run.learner_of(m) == null and game.prep._hero_tiles.keys().all(func(t: Control) -> bool: return t.modulate.a >= 0.5),
+			"学不了就松手：没装上，灰掉的卡片恢复原样")
+	await _press(_center(_manual_tile(m)))
+	var hero: OwnedUnit = run.heroes().filter(func(u: OwnedUnit) -> bool: return m.learn_problem(u.def) == "" and u.manual == null)[0]
+	await _move(_center(_roster_tile(hero.def)), 4)
+	await _wait(0.3)
+	_check(game.prep._info.visible and hero.manual == null, "停在能学的人身上，先看到学了以后的样子")
+	await _shot("备战_拖秘籍预览")
+	await _release(_center(_roster_tile(hero.def)))
+	_check(hero.manual == m, "松手就学会")
+	await _wait(0.2)
+	await _click_at(_center(_manual_tile(m)), MOUSE_BUTTON_RIGHT)
+	_check(hero.manual == null and run.manuals.has(m), "右键取下，秘籍还在手上")
+	await _wait(0.2)
+	# 场上的棋子
+	run.place(hero, run.map().deploy_areas[0][20])
+	game.prep.refresh()
+	await _wait(0.2)
+	await _press(_center(_manual_tile(m)))
+	await _move(_screen_of(hero.cell), 6)
+	await _wait(0.2)
+	await _shot("备战_拖秘籍到场上")
+	await _release(_screen_of(hero.cell))
+	_check(hero.manual == m, "拖到场上的棋子身上也行")
+	await _wait(0.2)
+	await _press(_center(_manual_tile(m)))
+	await _move(_screen_of(run.map().spawn_cells[0]), 4)
+	await _release(_screen_of(run.map().spawn_cells[0]))
+	_check(hero.manual == null, "拖到空处就是取下")
+	run.learn(hero, m)
+	game.prep.refresh()
 
 
 func _tour_win() -> void:
@@ -467,9 +529,21 @@ func _tiles(root: Node) -> Array:
 	return root.find_children("*", "PanelContainer", true, false).filter(func(n: Node) -> bool: return n is UnitTile)
 
 
+func _manual_tiles(root: Node) -> Array:
+	return root.find_children("*", "PanelContainer", true, false).filter(func(n: Node) -> bool: return n is ManualTile)
+
+
+## 手上那一栏里的某一本
+func _manual_tile(m: ManualDef) -> Control:
+	for t: ManualTile in _manual_tiles(game.prep._manuals):
+		if t.manual == m:
+			return t
+	return null
+
+
 func _roster_tile(d: UnitDef) -> Control:
 	for t: UnitTile in _tiles(game.prep._roster):
-		if t.def == d:
+		if t.def.root() == d:
 			return t
 	return null
 
